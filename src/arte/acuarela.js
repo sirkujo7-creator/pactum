@@ -20,6 +20,17 @@ export const shade = (h, f) => hex(rgb(h).map(v => f < 0 ? v * (1 + f) : v + (25
 export const saturar = (h, f) => { const x = rgb(h), L = x[0] * .3 + x[1] * .59 + x[2] * .11; return hex(x.map(v => L + (v - L) * (1 + f))); };
 export const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
 
+// Borde fino y oscuro alrededor de cada dibujo de una hoja (Juan: «jugar es difícil si no se diferencia una cosa de
+// otra por la definición»): la silueta se separa del pasto y de los árboles sin cambiar sus colores. Se pinta detrás
+// del dibujo, corriendo la hoja en 8 direcciones; los cuadros llevan aire entre sí, así el borde no invade al vecino.
+export function contornear(cv, ancho = 1.5, color = 'rgba(42,30,20,.55)') {
+  const t = lienzo(cv.width, cv.height), tg = t.getContext('2d');
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; tg.drawImage(cv, Math.round(Math.cos(a) * ancho * 10) / 10, Math.round(Math.sin(a) * ancho * 10) / 10); }
+  tg.globalCompositeOperation = 'source-in'; tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
+  const g = cv.getContext('2d'); g.save(); g.globalCompositeOperation = 'destination-over'; g.drawImage(t, 0, 0); g.restore();
+  t.width = t.height = 0; // libera la memoria del lienzo de paso
+  return cv;
+}
 export function lienzo(w, h) {
   const c = document.createElement('canvas');
   c.width = Math.ceil(w); c.height = Math.ceil(h);

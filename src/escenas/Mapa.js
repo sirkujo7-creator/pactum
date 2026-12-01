@@ -761,9 +761,10 @@ export class Mapa extends Phaser.Scene {
     this.mob.update(Math.min(.05, delta / 1000));
     if (this.vivas) this.vivas.update(Math.min(.05, delta / 1000), this.pob.nocheF || 0);
     this.cine.update(Math.min(.05, delta / 1000));
-    // Niebla más espesa en las mañanas (fase 1).
-    const m = this.pob.manana(), a = .2 + .3 * m;
-    if (Math.abs(a - (this._nieblaA || 0)) > .01) { this._nieblaA = a; for (const n of this.nieblas) n.setAlpha(a); }
+    // Niebla más espesa en las mañanas (fase 1). Se ve de lejos, como ambiente; al acercarse a jugar se disipa para no
+    // tapar las obras (Juan: «no se diferencia una cosa de otra»).
+    const m = this.pob.manana(), cerca = Phaser.Math.Clamp((this.escala - .75) / .55, 0, 1), a = (.14 + .2 * m) * (1 - cerca);
+    if (Math.abs(a - (this._nieblaA ?? -1)) > .01) { this._nieblaA = a; for (const n of this.nieblas) n.setAlpha(a).setVisible(a > .01); }
     const s = tiempo / 1000, quieto = reducirMovimiento();
     const g = this.brillo; g.clear();
     this.corriente(g, s, quieto);
