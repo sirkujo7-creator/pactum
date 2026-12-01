@@ -164,7 +164,7 @@ export class Efectos {
     const tinte = TINTE[S.reg];
     let smog = clamp((45 - S.env) / 45, 0, 1) * .28; if (vk === 'smog') smog += .2;
     const seca = L && temp === 'seca' ? (L.cosecha < 1 ? .09 : .04) : 0;
-    const capas = [nubl > 0 ? [0x3E4E5E, .3 * nubl] : null, tinte ? [tinte[0], tinte[1]] : null, smog > 0 ? [0x786950, smog] : null, vk === 'drought' ? [0xE1AA3C, .16] : null, seca ? [0xE6B45A, seca] : null];
+    const capas = [nubl > 0 ? [0x3E4E5E, .17 * nubl] : null, tinte ? [tinte[0], tinte[1]] : null, smog > 0 ? [0x786950, smog] : null, vk === 'drought' ? [0xE1AA3C, .16] : null, seca ? [0xE6B45A, seca] : null];
     const [col, a] = mezclar(capas);
     this.velo.setVisible(a > .003); if (a > .003) this.velo.setPosition(v.x, v.y).setScale(v.w, v.h).setFillStyle(col, a);
   }

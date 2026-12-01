@@ -1,7 +1,7 @@
 // Edificios: bahareque, casona, taller y las obras de la versión 9. Se hornean una vez en una hoja; el mapa solo pone
 // copias. Fase 8: pintados al fresco (color plano de pigmento, manchas de muro y contorno siena); los edificios
 // públicos son neoclásicos, con podio, columnas, friso, frontón y un emblema que dice qué es cada uno.
-import { mulberry, shade, mix, poly, lienzo } from './acuarela.js';
+import { mulberry, shade, mix, poly, lienzo, contornear } from './acuarela.js';
 import { FR, pintar, ovalo, urlDe, RES_HOJA, ES_CELULAR } from './fresco.js';
 import { recetasCasas, CAPTURA } from './casas.js';
 import { recetasPublicos, recetasGrandes } from './publicos.js';
@@ -407,6 +407,7 @@ export function hornearEdificios(era, hist, op = {}) {
     if (CAPTURA.banderas.length) m.banderas = CAPTURA.banderas.map(b => ({ x: (b.x - ox) / ESCALA, y: (b.y - oy) / ESCALA, s: b.esc / ESCALA, ancho: b.ancho, cols: Array.isArray(b.cols) ? b.cols : [b.cols] }));
   }
   CAPTURA.quads = CAPTURA.banderas = null; CAPTURA.sinTela = false;
+  contornear(cv, ESCALA * .5); // borde fino: el edificio se separa del pasto y de los árboles
   return (HOJA = { canvas: cv, marcos, escala: ESCALA, era, hist, vivas: !!op.banderasVivas });
 }
 
@@ -420,6 +421,7 @@ export function hornearGrandes(era, hist) {
   for (const [k, w, h, ax, ay] of lista) { const W = Math.ceil(w * ESCALA), H = Math.ceil(h * ESCALA); if (x + W > ancho) { x = sep; y += fila + sep; fila = 0; } marcos[k] = { x, y, w: W, h: H, ax: ax * ESCALA, ay: ay * ESCALA }; x += W + sep; fila = Math.max(fila, H); }
   const cv = lienzo(ancho, y + fila + sep), g = cv.getContext('2d');
   for (const [k, , , , , pintar] of lista) { const m = marcos[k]; g.save(); g.translate(m.x + m.ax, m.y + m.ay); g.scale(ESCALA, ESCALA); pintar(g, mulberry(k.length * 97)); g.restore(); }
+  contornear(cv, ESCALA * .5);
   return (HOJA_G = { canvas: cv, marcos, escala: ESCALA, era, hist });
 }
 
