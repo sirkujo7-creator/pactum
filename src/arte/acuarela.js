@@ -24,10 +24,15 @@ export const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map
 // otra por la definición»): la silueta se separa del pasto y de los árboles sin cambiar sus colores. Se pinta detrás
 // del dibujo, corriendo la hoja en 8 direcciones; los cuadros llevan aire entre sí, así el borde no invade al vecino.
 export function contornear(cv, ancho = 1.5, color = 'rgba(42,30,20,.55)') {
-  const t = lienzo(cv.width, cv.height), tg = t.getContext('2d');
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; tg.drawImage(cv, Math.round(Math.cos(a) * ancho * 10) / 10, Math.round(Math.sin(a) * ancho * 10) / 10); }
-  tg.globalCompositeOperation = 'source-in'; tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
-  const g = cv.getContext('2d'); g.save(); g.globalCompositeOperation = 'destination-over'; g.drawImage(t, 0, 0); g.restore();
+  // Por franjas de 256 px con un lienzo de paso pequeño: un lienzo de paso del tamaño de la hoja (40 MB) hacía que el
+  // iPhone se quedara sin memoria y Safari cerrara la página (0.172.4).
+  const B = 256, m = Math.ceil(ancho) + 1, t = lienzo(cv.width, B + 2 * m), tg = t.getContext('2d'), g = cv.getContext('2d');
+  for (let y0 = 0; y0 < cv.height; y0 += B) {
+    tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, t.width, t.height);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; tg.drawImage(cv, Math.round(Math.cos(a) * ancho * 10) / 10, Math.round(Math.sin(a) * ancho * 10) / 10 - (y0 - m)); }
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
+    g.save(); g.beginPath(); g.rect(0, y0, cv.width, B); g.clip(); g.globalCompositeOperation = 'destination-over'; g.drawImage(t, 0, y0 - m); g.restore();
+  }
   t.width = t.height = 0; // libera la memoria del lienzo de paso
   return cv;
 }

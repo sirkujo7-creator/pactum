@@ -24,8 +24,8 @@ const juego = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, width: Math.round(window.innerWidth * DPR), height: Math.round(window.innerHeight * DPR), zoom: 1 / DPR },
   // Mipmaps (versiones reducidas suaves): las figuras se dibujan grandes y se ven 6 a 9 veces más pequeñas; sin ellas
   // pierden detalle y chispean (Juan: «se ve muy poco definida la animación»). Solo las hojas con lados potencia de dos
-  // los usan; en celular son solo las de personas y acciones (las demás quedan igual, para cuidar la memoria).
-  render: { antialias: true, roundPixels: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' },
+  // los usan. En celular NO (0.172.4): con ellas el iPhone se quedaba sin memoria y Safari cerraba la página («A problem repeatedly occurred»).
+  render: { antialias: true, roundPixels: false, ...(ES_CELULAR ? {} : { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' }), powerPreference: 'high-performance' },
   input: { activePointers: 3 },
   banner: false,
   scene: [Arranque, Mapa]
