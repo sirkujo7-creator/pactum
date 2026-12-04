@@ -758,7 +758,9 @@ function pintarCalles(g, T, dib, k) {
     for (let s2 = 0; s2 <= 6; s2++) { const f = s2 / 6, r = lerp(r1, r2, f), c = lerp(c1, c2, f); L.push(P(r, c, T.hf(Math.min(N, r), Math.min(N, c)))); }
     return L;
   };
-  const geo = tramos.map(([a, b, agua]) => ({ a, b, agua, L: pts(a, b, agua) }));
+  // Los tramos por túnel no se pintan: solo sus bocas (más abajo).
+  const todos = tramos.map(([a, b, agua, mont, tunel, tapado]) => ({ a, b, agua, mont, tunel, tapado, L: pts(a, b, agua) }));
+  const geo = todos.filter(t => !t.tunel);
   const linea = L => { g.beginPath(); L.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
   const capa = (ancho, col, al, dash) => { g.save(); g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = ancho; g.lineCap = 'round'; g.lineJoin = 'round'; if (dash) g.setLineDash(dash); for (const t of geo) linea(t.L); g.restore(); };
   // Orilla difusa (sin línea de contorno), cuerpo semitransparente y un centro más gastado: no parece en relieve.
@@ -853,11 +855,83 @@ function pintarCalles(g, T, dib, k) {
   };
   const alargar = (p, q, f) => { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; return [[m[0] + (p[0] - m[0]) * f, m[1] + (p[1] - m[1]) * f], [m[0] + (q[0] - m[0]) * f, m[1] + (q[1] - m[1]) * f]]; };
   for (const t of geo) if (t.agua) puente(...alargar(t.L[0], t.L[1], 1.1));
+  pintarMontana(g, T, todos, dib.era, E, rc, dentro);
   for (const [e, v1, v2] of dib.esquinas || []) {
     if (!dentro(e)) continue;
     const [r, c] = rc(e), h = T.hv(r, c), mitad = v => { const [R, Cc] = rc(v); return P((r + R) / 2, (c + Cc) / 2, Math.max(h, T.hf(Math.min(N, (r + R) / 2), Math.min(N, (c + Cc) / 2)))); };
     puente(mitad(v1), mitad(v2));
   }
+}
+
+// Caminos de montaña (pedido de Juan): talud de tierra cortada del lado de arriba y pirca (muro de piedra) del lado
+// de abajo; bocas de túnel donde el camino entra en la montaña; y el montón de tierra y piedras de un derrumbe.
+function pintarMontana(g, T, todos, era, E, rc, dentro) {
+  const N = T.N, alt = (r, c) => T.hf(Math.min(N, Math.max(0, r)), Math.min(N, Math.max(0, c)));
+  // Lado de arriba del tramo (en la rejilla): +1 o −1 sobre la perpendicular.
+  const arriba = t => { const [r1, c1] = rc(t.a), [r2, c2] = rc(t.b), rm = (r1 + r2) / 2, cm = (c1 + c2) / 2; return r1 === r2 ? (alt(rm - .5, cm) > alt(rm + .5, cm) ? [-1, 0] : [1, 0]) : (alt(rm, cm - .5) > alt(rm, cm + .5) ? [0, -1] : [0, 1]); };
+  const punto = (t, f, off) => { const [r1, c1] = rc(t.a), [r2, c2] = rc(t.b), [dr, dc] = arriba(t), r = r1 + (r2 - r1) * f + dr * off, c = c1 + (c2 - c1) * f + dc * off; return P(r, c, alt(r, c)); };
+  const w = E.ancho / 34; // medio ancho del camino en casillas (aprox.)
+  const piedra = (x, y, rx, ry, R, claro) => {
+    g.globalAlpha = .5; g.fillStyle = '#3E382F'; g.beginPath(); g.ellipse(x + .35, y + .4, rx, ry, 0, 0, 7); g.fill();
+    g.globalAlpha = 1; g.fillStyle = mix(claro ? '#B3A890' : '#968B78', '#7E7464', R()); g.beginPath(); g.moveTo(x - rx, y + ry * .2); g.lineTo(x - rx * .6, y - ry); g.lineTo(x + rx * .5, y - ry * .9); g.lineTo(x + rx, y); g.lineTo(x + rx * .4, y + ry); g.lineTo(x - rx * .5, y + ry * .9); g.closePath(); g.fill();
+    g.globalAlpha = .4; g.fillStyle = '#E2D8C2'; g.beginPath(); g.moveTo(x - rx * .6, y - ry * .1); g.lineTo(x - rx * .45, y - ry * .8); g.lineTo(x + rx * .3, y - ry * .7); g.closePath(); g.fill(); // cara con luz, facetada
+  };
+  g.save();
+  for (const t of todos) {
+    if (!t.mont || t.agua || t.tunel || !(dentro(t.a) || dentro(t.b))) continue;
+    const R = mulberry(t.a * 41 + t.b * 13);
+    // Talud: la tierra cortada de la ladera, del lado de arriba: una franja continua y difusa de tierra húmeda, con el
+    // borde de pasto arriba y matas que cuelgan (nada de rayas sueltas).
+    const banda = (off, ancho, col, al) => { g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = ancho; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); for (let j = 0; j <= 12; j++) { const p = punto(t, j / 12, off); j ? g.lineTo(p[0], p[1] - .6) : g.moveTo(p[0], p[1] - .6); } g.stroke(); };
+    banda(w + .1, 3.6, '#6E5236', .14);
+    for (let j = 0; j < 16; j++) { const p = punto(t, .02 + R() * .96, w + .07 + R() * .07); mancha(g, p[0], p[1] - .5, 1.6 + R() * 2.4, R() < .5 ? '#8A6A46' : '#5E4630', .22 + R() * .15); }
+    for (let j = 0; j < 7; j++) { const p = punto(t, .06 + R() * .88, w + .14); g.globalAlpha = .65; g.strokeStyle = mix('#5E7E34', '#7C9A4E', R()); g.lineWidth = .4; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(p[0] + k * .5, p[1] - 1.2); g.quadraticCurveTo(p[0] + k * .5 + .6, p[1], p[0] + k * .5 + (R() - .3) * 1.2, p[1] + .6 + R()); g.stroke(); } }
+    // Pirca: muro de piedra seca del lado de abajo, piedras de varios tamaños bien apretadas, en dos hiladas.
+    g.globalAlpha = .3; g.strokeStyle = '#3E382F'; g.lineWidth = 1.6; g.beginPath(); for (let j = 0; j <= 10; j++) { const p = punto(t, j / 10, -(w + .07)); j ? g.lineTo(p[0] + .4, p[1] + 1) : g.moveTo(p[0] + .4, p[1] + 1); } g.stroke(); // sombra al pie del muro
+    for (let f = .01; f < .99;) { const tam = .5 + R() * .7, p = punto(t, f, -(w + .05 + (R() - .5) * .02)); piedra(p[0], p[1] - .3, 1 * tam + .3, .65 * tam + .2, R, false); f += .035 + tam * .03; }
+    for (let f = .03; f < .97;) { const tam = .4 + R() * .6, p = punto(t, f, -(w + .04)); piedra(p[0], p[1] - 1.3, .9 * tam + .25, .55 * tam + .2, R, true); f += .04 + tam * .03 + (R() < .15 ? .05 : 0); }
+    // Cuneta del lado de arriba (el agua de la lluvia corre por ahí).
+    g.globalAlpha = .35; g.strokeStyle = '#5A4630'; g.lineWidth = .7; g.beginPath(); for (let j = 0; j <= 8; j++) { const p = punto(t, j / 8, w - .01); j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke();
+  }
+  // Bocas de túnel: donde un tramo por túnel se une a uno abierto (o termina), el camino entra en la montaña.
+  const cuenta = {}, abiertos = {};
+  for (const t of todos) for (const e of [t.a, t.b]) { cuenta[e] = (cuenta[e] || 0) + 1; if (!t.tunel) abiertos[e] = 1; }
+  for (const t of todos) {
+    if (!t.tunel) continue;
+    for (const [e, o] of [[t.a, t.b], [t.b, t.a]]) {
+      if (!dentro(e) || (!abiertos[e] && cuenta[e] > 1)) continue;
+      const [r1, c1] = rc(e), [r2, c2] = rc(o), f = .16, r = r1 + (r2 - r1) * f, c = c1 + (c2 - c1) * f, p = P(r, c, alt(r, c)), p0 = P(r1, c1, alt(r1, c1));
+      const dx = p[0] - p0[0], dy = p[1] - p0[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, nx = -uy, ny = ux;
+      const ancho = E.ancho * 1.05 + 2.5, alto = ancho * 1.1, moderno = era === 'carretera', R = mulberry(e * 31 + o);
+      // La ladera encima de la boca: un lomo de tierra y roca con matas, que sigue hacia dentro del túnel.
+      for (let j = 0; j < 7; j++) { const f = j / 6, x = p[0] + ux * (2 + f * 9) + (R() - .5) * 3, y = p[1] - alto * (1 - f * .3) + uy * (2 + f * 9); g.globalAlpha = .85; g.fillStyle = mix('#7A6A4E', '#8E7E5E', R()); g.beginPath(); g.ellipse(x, y, ancho * (1.3 - f * .4), alto * .55, 0, 0, 7); g.fill(); }
+      for (let j = 0; j < 9; j++) { const x = p[0] + ux * R() * 9 + (R() - .5) * ancho * 1.8, y = p[1] - alto * (1.15 + R() * .3) + uy * R() * 9; g.globalAlpha = .8; g.fillStyle = mix('#5E7E34', '#7C9A4E', R()); g.beginPath(); g.ellipse(x, y, 1.2 + R() * 1.5, .7 + R() * .6, 0, 0, 7); g.fill(); }
+      for (let j = 0; j < 4; j++) { const x = p[0] + (R() - .5) * ancho * 2, y = p[1] - alto * (1.05 + R() * .2); piedra(x, y, 1 + R() * 1.2, .7 + R() * .6, R, true); }
+      // Muro de la boca (frente de concreto o de piedra) y el arco oscuro.
+      g.globalAlpha = 1; g.fillStyle = moderno ? '#A8A49C' : '#9A8E78';
+      g.beginPath(); g.moveTo(p[0] + nx * ancho * 1.05, p[1] + ny * ancho * .5); g.lineTo(p[0] + nx * ancho * 1.05, p[1] + ny * ancho * .5 - alto * 1.05); g.lineTo(p[0] - nx * ancho * 1.05, p[1] - ny * ancho * .5 - alto * 1.05); g.lineTo(p[0] - nx * ancho * 1.05, p[1] - ny * ancho * .5); g.closePath(); g.fill();
+      g.fillStyle = moderno ? '#C9C5BC' : '#B8AC94'; g.fillRect(Math.min(p[0] + nx * ancho * 1.05, p[0] - nx * ancho * 1.05), p[1] - alto * 1.1 - Math.abs(ny) * ancho * .5, Math.abs(nx) * ancho * 2.1 + 1, 1.2); // cornisa
+      g.fillStyle = '#16120E'; g.beginPath(); g.moveTo(p[0] + nx * ancho * .7, p[1] + ny * ancho * .35); g.lineTo(p[0] + nx * ancho * .7, p[1] + ny * ancho * .35 - alto * .5); g.quadraticCurveTo(p[0], p[1] - alto * 1.05, p[0] - nx * ancho * .7, p[1] - ny * ancho * .35 - alto * .5); g.lineTo(p[0] - nx * ancho * .7, p[1] - ny * ancho * .35); g.closePath(); g.fill();
+      g.globalAlpha = .35; g.fillStyle = '#4A4038'; g.beginPath(); g.ellipse(p[0] - nx * ancho * .2, p[1] - alto * .45, ancho * .35, alto * .25, 0, 0, 7); g.fill(); // luz que se apaga adentro
+      if (!moderno) { g.globalAlpha = .7; g.strokeStyle = '#6E6250'; g.lineWidth = .4; for (let k = -2; k <= 2; k++) { const x = p[0] + nx * ancho * .78 * k / 2, y = p[1] + ny * ancho * .39 * k / 2 - alto * (.55 + .4 * (1 - Math.abs(k) / 2)); g.beginPath(); g.moveTo(x, y); g.lineTo(x + nx * .1, y - 1.4); g.stroke(); } } // dovelas del arco
+      else { g.globalAlpha = .9; g.fillStyle = '#E8C35A'; for (const s of [-1, 1]) { g.beginPath(); g.arc(p[0] + nx * ancho * .9 * s, p[1] + ny * ancho * .45 * s - alto * .62, .7, 0, 7); g.fill(); } } // luces de la entrada
+    }
+  }
+  // Derrumbe: lengua de tierra y piedras que tapa el camino, bajando desde el talud.
+  for (const t of todos) {
+    if (!t.tapado || !(dentro(t.a) || dentro(t.b))) continue;
+    const R = mulberry(t.a * 7 + t.b * 59);
+    // Montones de tierra: base oscura y lomo con luz arriba a la izquierda, más alto del lado del talud.
+    for (let j = 0; j < 7; j++) {
+      const f = .3 + R() * .4, o = w + .12 - R() * (2 * w + .25), p = punto(t, f, o), rx = 2.6 + R() * 2.4, ry = rx * .55, al = o > 0 ? 1.4 : .9;
+      g.globalAlpha = .45; g.fillStyle = '#3E2C1C'; g.beginPath(); g.ellipse(p[0] + .6, p[1] + .5, rx, ry, 0, 0, 7); g.fill();
+      g.globalAlpha = .95; g.fillStyle = mix('#7A5838', '#8E6A44', R()); g.beginPath(); g.ellipse(p[0], p[1] - ry * .3 * al, rx * .95, ry * (1 + .4 * al), 0, 0, 7); g.fill();
+      g.globalAlpha = .6; g.fillStyle = '#B08A5E'; g.beginPath(); g.ellipse(p[0] - rx * .3, p[1] - ry * (.7 + .3 * al), rx * .5, ry * .45, -.3, 0, 7); g.fill();
+    }
+    for (let j = 0; j < 14; j++) { const f = .26 + R() * .48, o = w + .12 - R() * (2 * w + .3), p = punto(t, f, o); piedra(p[0], p[1] - 1.5, .7 + R() * 1.3, .5 + R() * .7, R, R() < .4); }
+    for (let j = 0; j < 2; j++) { const p = punto(t, .4 + R() * .2, (R() - .5) * w); g.globalAlpha = 1; g.strokeStyle = '#4E3A24'; g.lineWidth = 1.1; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0] - 4, p[1] - 1); g.lineTo(p[0] + 4, p[1] + 1.5); g.stroke(); g.strokeStyle = '#4E6A2E'; g.lineWidth = .6; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(p[0] + 4, p[1] + 1.5); g.lineTo(p[0] + 5 + R() * 2, p[1] - 1 + R() * 3); g.stroke(); } } // troncos arrastrados
+  }
+  g.restore();
 }
 
 // Suelo vivo (fase 1): bosque que volvió, cenizas de un incendio, laderas erosionadas y derrumbes.

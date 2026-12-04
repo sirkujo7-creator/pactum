@@ -974,11 +974,11 @@ export class Mapa extends Phaser.Scene {
     this.dibujarTrazo();
     this.ui.render();
   }
-  presupuestoCalle() { return this.trazoCalle && this.trazoCalle.ruta ? costoCalle(this.S, this.trazoCalle.ruta) : null; }
+  presupuestoCalle() { return this.trazoCalle && this.trazoCalle.ruta ? costoCalle(this.S, this.trazoCalle.ruta, !!this.trazoCalle.tunel) : null; }
   confirmarCalle() {
     if (!this.trazoCalle || !this.trazoCalle.ruta) return;
     const antes = obrasAisladas(this.S).length, ruta = this.trazoCalle.ruta;
-    const r = construirCalle(this.S, ruta);
+    const r = construirCalle(this.S, ruta, !!this.trazoCalle.tunel);
     if (!r.ok) { this.ui.toast(r.motivo === 'ya' ? 'Esa calle ya existe.' : r.motivo); return; }
     this.trazoCalle = null; this.dibujarTrazo();
     this.refrescarCalles();
@@ -987,7 +987,7 @@ export class Mapa extends Phaser.Scene {
     // Pedido de Juan: decir si el camino quedó unido a la plaza y cuántas obras dejó de tener aisladas.
     const unidas = antes - obrasAisladas(this.S).length, enRed = rutaEnRed(this.S, ruta), T = C.CALLES.textos;
     const extra = !enRed ? ' ' + T.noLlega : unidas > 0 ? ' ' + T.unidas.replace('{n}', unidas).replaceAll('{s}', unidas === 1 ? '' : 's').replace('{N}', unidas === 1 ? '' : 'n') : '';
-    this.ui.toast(T.nueva.replace('{n}', `${r.tramos} tramo${r.tramos === 1 ? '' : 's'}`) + (r.puentes ? ` Con ${r.puentes} puente${r.puentes > 1 ? 's' : ''}.` : '') + extra);
+    this.ui.toast(T.nueva.replace('{n}', `${r.tramos} tramo${r.tramos === 1 ? '' : 's'}`) + (r.puentes ? ` Con ${r.puentes} puente${r.puentes > 1 ? 's' : ''}.` : '') + (r.tunel ? ` Con túnel en ${r.tunel} tramo${r.tunel > 1 ? 's' : ''}.` : '') + extra);
     this.ui.render();
   }
   cancelarCalle() { this.trazoCalle = null; this.dibujarTrazo(); this.ui.render(); }
@@ -1016,7 +1016,7 @@ export class Mapa extends Phaser.Scene {
     const N = this.T.N, M = N + 1, L = Math.ceil(N / LADO_SECTOR), sectores = new Set();
     if (!antes || antes.era !== ahora.era) { for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) sectores.add(a + '-' + b); }
     else {
-      const clave = t => t[0] + '|' + t[1], A = new Set(antes.tramos.map(clave)), B = new Set(ahora.tramos.map(clave));
+      const clave = t => t[0] + '|' + t[1] + (t[4] ? 'T' : '') + (t[5] ? 'X' : ''), A = new Set(antes.tramos.map(clave)), B = new Set(ahora.tramos.map(clave));
       const cambiados = [...antes.tramos.filter(t => !B.has(clave(t))), ...ahora.tramos.filter(t => !A.has(clave(t)))];
       for (const t of cambiados) for (const e of [t[0], t[1]]) {
         const r = Math.floor(e / M), c = e % M;

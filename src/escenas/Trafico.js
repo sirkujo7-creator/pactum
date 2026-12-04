@@ -7,7 +7,7 @@
 import { P } from '../arte/iso.js';
 import { hornearVehiculos } from '../arte/calles.js';
 import { enPotencia } from '../arte/fresco.js';
-import { listaCalles, eraCalle, aislada, plaza as plazaDe } from '../core/index.js';
+import { callesAbiertas as listaCalles, enTunel, eraCalle, aislada, plaza as plazaDe } from '../core/index.js';
 import { reducirMovimiento } from './pantalla.js';
 
 // Rumbo en 8 direcciones: por el eje del tramo y, al acercarse a una esquina, por la diagonal entre el tramo de ahora y
@@ -94,7 +94,7 @@ export class Trafico {
     const { T } = this.scene, M = this.M, N = T.N;
     for (const m of R.mulas) {
       const q = Math.max(0, Math.min(tramos - 1e-6, R.pos - m.atras)), k = Math.floor(q), u = q - k, a = R.L[k], b = R.L[k + 1];
-      if (R.pos - m.atras < 0) { m.img.setVisible(false); continue; }
+      if (R.pos - m.atras < 0 || enTunel(this.scene.S, a, b)) { m.img.setVisible(false); continue; } // dentro del túnel no se ve
       const r1 = Math.floor(a / M), c1 = a % M, r2 = Math.floor(b / M), c2 = b % M, r = r1 + (r2 - r1) * u, c = c1 + (c2 - c1) * u, p = P(r, c, T.hf(Math.min(N, r), Math.min(N, c)));
       const herr = this.era === 'herradura', [eje, dir] = rumbo(R.L, k, u, M), key = `${this.era}_${eje}_${dir}_${paso}_${herr ? m.vi : 0}`, mm = this.H.marcos[key];
       m.img.setVisible(true).setFrame(key).setOrigin(mm.ax / mm.w, mm.ay / mm.h).setPosition(p[0], p[1]).setDepth(r + c + .03);
@@ -113,6 +113,7 @@ export class Trafico {
   }
   colocar(v, paso) {
     if ((v.de < 0 || v.a < 0) && !this.elegir(v)) { v.img.setVisible(false); return; }
+    if (enTunel(this.scene.S, v.de, v.a)) { v.img.setVisible(false); return; }
     const { T } = this.scene, M = this.M, r1 = Math.floor(v.de / M), c1 = v.de % M, r2 = Math.floor(v.a / M), c2 = v.a % M;
     const r = r1 + (r2 - r1) * v.u, c = c1 + (c2 - c1) * v.u, N = T.N, p = P(r, c, T.hf(Math.min(N, r), Math.min(N, c)));
     const eje = r1 === r2 ? 'c' : 'r', dir = (r2 - r1) + (c2 - c1) > 0 ? '+' : '-', k = `${this.era}_${eje}_${dir}_${this.era === 'herradura' ? paso : 0}_${this.era === 'herradura' ? v.vi : 0}`, m = this.H.marcos[k];
