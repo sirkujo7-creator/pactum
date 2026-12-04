@@ -39,9 +39,18 @@ function techo(g, b, over, rh, col, wall, rng) {
 function caraI(b, s, w, z, h) { const p = [lerp(b.D[0], b.C[0], s), lerp(b.D[1], b.C[1], s)], q = [lerp(b.D[0], b.C[0], s + w), lerp(b.D[1], b.C[1], s + w)]; return [[p[0], p[1] - z], [q[0], q[1] - z], [q[0], q[1] - z - h], [p[0], p[1] - z - h]]; }
 function caraD(b, s, w, z, h) { const p = [lerp(b.C[0], b.B[0], s), lerp(b.C[1], b.B[1], s)], q = [lerp(b.C[0], b.B[0], s + w), lerp(b.C[1], b.B[1], s + w)]; return [[p[0], p[1] - z], [q[0], q[1] - z], [q[0], q[1] - z - h], [p[0], p[1] - z - h]]; }
 function sombra(g, rx, ry, dx) { g.globalAlpha = .2; g.fillStyle = '#26301E'; g.beginPath(); g.ellipse(dx || 4, 2, rx, ry, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+// Bandera de asta: base de piedra, asta de madera con remate dorado y tela de uno o dos colores con su caída;
+// se anota para que ondee (CAPTURA, ObrasVivas) cuando la hoja se hornea con las banderas vivas.
 function bandera(g, x, y, h, col) {
-  g.strokeStyle = '#5A4A3A'; g.lineWidth = .9; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke();
-  g.fillStyle = col; g.globalAlpha = .95; g.beginPath(); g.moveTo(x, y - h); g.quadraticCurveTo(x + 5, y - h - 1.5, x + 9, y - h + 1); g.lineTo(x + 9, y - h + 6); g.quadraticCurveTo(x + 5, y - h + 4, x, y - h + 5); g.fill(); g.globalAlpha = 1;
+  const cols = Array.isArray(col) ? col : [col];
+  g.fillStyle = '#9A9284'; g.beginPath(); g.ellipse(x, y, 1.6, .7, 0, 0, 7); g.fill(); g.fillStyle = '#B4AC9C'; g.beginPath(); g.ellipse(x - .3, y - .3, 1.1, .45, 0, 0, 7); g.fill(); // base
+  g.strokeStyle = '#4A3A2A'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke();
+  g.strokeStyle = 'rgba(255,240,210,.45)'; g.lineWidth = .35; g.beginPath(); g.moveTo(x - .3, y - .5); g.lineTo(x - .3, y - h + .5); g.stroke(); // luz del asta
+  g.fillStyle = '#C9A24A'; g.beginPath(); g.arc(x, y - h - .6, .7, 0, 7); g.fill();
+  if (CAPTURA.banderas) { const T = g.getTransform(); CAPTURA.banderas.push({ x: T.a * x + T.c * (y - h) + T.e, y: T.b * x + T.d * (y - h) + T.f, esc: Math.hypot(T.a, T.b), ancho: 9, cols }); if (CAPTURA.sinTela) return; }
+  const alto = 6, hh = alto / cols.length; let y0 = y - h;
+  cols.forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 4.5, y0 - 1.2, x + 9, y0 + .7); g.lineTo(x + 9, y0 + .7 + hh); g.quadraticCurveTo(x + 4.5, y0 + hh - 1.2, x, y0 + hh); g.fill(); y0 += hh; });
+  g.fillStyle = 'rgba(30,20,10,.18)'; g.beginPath(); g.moveTo(x + 4.5, y - h - .4); g.quadraticCurveTo(x + 6.5, y - h + 2, x + 6.2, y - h + alto + .3); g.lineTo(x + 9, y - h + alto + .7); g.lineTo(x + 9, y - h + .7); g.quadraticCurveTo(x + 6.8, y - h - .2, x + 4.5, y - h - .4); g.fill(); // pliegue en sombra
 }
 function banderines(g, a, b, rng) {
   g.strokeStyle = '#6B4F3A'; g.lineWidth = .5; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 5, ...b); g.stroke();
@@ -166,7 +175,16 @@ function recetas(era = 1, hist) {
     for (let k = 0; k < 9; k++) { const t = k / 8, p = t < .33 ? [A[0] + (B[0] - A[0]) * t * 3, A[1] + (B[1] - A[1]) * t * 3] : t < .66 ? [B[0] + (Cc[0] - B[0]) * (t - .33) * 3, B[1] + (Cc[1] - B[1]) * (t - .33) * 3] : [Cc[0] + (D[0] - Cc[0]) * (t - .66) * 3, Cc[1] + (D[1] - Cc[1]) * (t - .66) * 3]; blob(g, p[0], p[1] - 4, 2.6, 1.6, k % 2 ? '#C9B98E' : '#B5A47A', r, .97); }
     g.strokeStyle = '#5A5450'; g.lineWidth = .5; for (const x of [-20, -8, 4, 16]) { g.beginPath(); g.moveTo(x, 9); g.lineTo(x, 3); g.stroke(); } g.beginPath(); g.moveTo(-20, 5); for (let x = -20; x <= 16; x += 3) g.lineTo(x, 5 + (x % 2 ? 1 : -1)); g.stroke();
   }]);
-  L.push(['hollin', 30, 24, 15, 20, (g, r) => { for (let k = 0; k < 6; k++) blob(g, -8 + k * 3.2, -6 - (k % 3) * 3, 3.5, 4.5, '#2A2420', r, .45); }]);
+  // Hollín del incendio: lenguas de humo negro que suben por la fachada desde las ventanas y la puerta, y restos
+  // quemados al pie (antes eran manchas redondas que parecían nubes).
+  L.push(['hollin', 30, 24, 15, 20, (g, r) => {
+    for (const [x, y, w, h] of [[-7, -4, 3.2, 12], [-1, -6, 2.6, 13], [5, -3, 3, 10]]) {
+      const gr = g.createLinearGradient(0, y, 0, y - h); gr.addColorStop(0, 'rgba(22,16,12,.8)'); gr.addColorStop(.5, 'rgba(22,16,12,.42)'); gr.addColorStop(1, 'rgba(26,20,16,0)');
+      g.save(); g.filter = 'blur(1.2px)'; g.fillStyle = gr; g.beginPath(); g.moveTo(x - w, y); g.bezierCurveTo(x - w * 1.2, y - h * .4, x - w * .2, y - h * .7, x + (r() - .5) * 2, y - h); g.bezierCurveTo(x + w * .4, y - h * .6, x + w * 1.3, y - h * .35, x + w, y); g.closePath(); g.fill(); g.restore();
+    }
+    for (let k = 0; k < 9; k++) { g.fillStyle = r() < .5 ? '#1E1814' : '#3A2E24'; g.save(); g.translate(-9 + r() * 18, -.5 + r() * 1.6); g.rotate((r() - .5) * 1.4); g.fillRect(-1.6, -.35, 3.2, .7); g.restore(); } // tablas quemadas
+    g.fillStyle = 'rgba(120,110,100,.45)'; for (let k = 0; k < 14; k++) { g.beginPath(); g.arc(-10 + r() * 20, .5 + r() * 1.8, .3 + r() * .4, 0, 7); g.fill(); } // ceniza
+  }]);
   // Fase 6: madrevieja, el humedal que deja el río cuando cambia de curso.
   L.push(['m_madrevieja', 64, 40, 32, 26, (g, r) => {
     const c = V2(0, 0);
@@ -323,8 +341,8 @@ function recetas(era = 1, hist) {
     g.fillStyle = '#86BDD2'; g.beginPath(); g.ellipse(0, -2.5, 9.5, 3.6, 0, 0, 7); g.fill(); g.fillStyle = '#D8CCB2'; g.fillRect(-1.5, -12, 3, 10); g.fillStyle = '#B9E0EC'; g.beginPath(); g.ellipse(0, -12, 3, 1.4, 0, 0, 7); g.fill();
   }]);
   // ---------- Detalles del régimen en algunas casas ----------
-  for (const [reg, col] of [['monarquia', '#5B3A7A'], ['aristocracia', '#2F5B45'], ['republica', '#2D5D72'], ['oligarquia', '#6B5420']]) L.push(['bandera-' + reg, 16, 22, 3, 20, g => bandera(g, 0, 0, 16, col)]);
-  L.push(['bandera-tirania', 14, 16, 7, 14, g => { g.fillStyle = '#9E2B25'; g.globalAlpha = .9; g.fillRect(-3.5, -12, 7, 8); g.fillStyle = '#EFE3C2'; g.fillRect(-2, -11, 4, 2); g.globalAlpha = 1; }]);
+  for (const [reg, col] of [['monarquia', ['#5B3A7A', '#D9B54A']], ['aristocracia', ['#2F5B45', '#F2EADB']], ['republica', ['#2D5D72', '#F2EADB', '#2D5D72']], ['oligarquia', ['#6B5420', '#C9A24A']]]) L.push(['bandera-' + reg, 16, 22, 3, 20, g => bandera(g, 0, 0, 16, col)]); // cada régimen con sus colores
+  L.push(['bandera-tirania', 16, 22, 3, 20, g => bandera(g, 0, 0, 16, ['#9E2B25', '#1E1A18'])]); // rojo y negro del caudillo
   L.push(['bandera-demagogia', 40, 20, 20, 12, (g, r) => banderines(g, [-17, -2], [17, 1], r)]);
   // Humo para chimeneas.
   // Vida de los edificios (fase 1): grietas en los muros y maleza al pie de las obras descuidadas.
