@@ -26,6 +26,7 @@ import { desgasteDelAnio } from './desgaste.js';
 import { ocioDelAnio } from './ocio.js';
 import { personalDelAnio, imprevistosDelAnio } from './proceso.js';
 import { problemasDelAnio } from './problemas.js';
+import { talaDelAnio } from './tala.js';
 import { habitantesDelAnio } from './habitantes.js';
 import { avanzarObras } from './construccion.js';
 import { economiaDelAnio } from './economia.js';
@@ -71,7 +72,7 @@ export function advance(S) {
   news.push(...imprevistosDelAnio(S)); news.push(...problemasDelAnio(S)); news.push(...avanzarObras(S).news); // imprevistos de las obras (antes de avanzar) y lo que vuelve
   if (climaActivo(S)) S.fondo = (S.fondo || 0) + F.fondo + interesFondo(S);
   S.food += F.fprod - F.cons;
-  if (materialesActivos(S)) producirMat(S, F.trab === undefined ? 1 : F.trab); // fase 17: aserraderos, canteras y minas
+  if (materialesActivos(S)) { news.push(...talaDelAnio(S)); producirMat(S, F.trab === undefined ? 1 : F.trab); } // la tala corta antes (madera limitada y renovable) // fase 17: aserraderos, canteras y minas
   let hunger = false;
   if (S.stage >= 1 && S.pop > waterCap(S, c)) news.push(`Falta agua: ${S.pop} habitantes y acueductos para ${waterCap(S, c)}.`);
   if (S.food < 0) { hunger = true; S.hungry = true; const mh = Math.ceil(S.pop * .12); S.pop -= mh; registrarMuertes(S, mh, 'hambre'); S.food = 0; news.push('Faltó alimento: hubo hambre y se perdieron vidas.'); }

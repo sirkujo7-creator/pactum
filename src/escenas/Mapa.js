@@ -204,8 +204,11 @@ export class Mapa extends Phaser.Scene {
     let lista = [];
     if (x.b || x.pt !== undefined || x.t === 'rio' || x.dr > 0 || x.er >= 2 || (x.mk && GRANDES.has(x.mk.t))) lista = []; // obra, derrumbe, ladera muy erosionada o huella grande
     else if (x.q > 0) lista = toconesDe(this.T, i);                       // cenizas de un incendio
+    else if (x.tc) lista = toconesDe(this.T, i);                         // talado por el aserradero: tocones hasta que el bosque vuelva
     else if (x.t === 'bosque' && t.b !== 'niebla') lista = arbolesDeBosque(this.T, i); // bosque que volvió
     else if (!(t.b === 'niebla' && x.t !== 'bosque')) lista = this.plantasDecorativas(i).filter(o => !Vida.esAnimal(o.k));
+    // Tala (tala.js): el bosque se ralea a medida que se corta; quedan tocones entre los árboles.
+    if (x.md !== undefined && !x.tc && C.MAT && C.MAT.tala) { const f = x.md / C.MAT.tala.maximo; if (f < .85) lista = [...lista.filter((o, k) => (k * 7 % 10) / 10 < f), ...toconesDe(this.T, i).slice(0, f < .5 ? 3 : 1)]; }
     // El bosque joven crece poco a poco durante sus primeros años.
     const edad = x.t === 'bosque' && x.nb ? this.S.year - x.nb : 9, crece = edad <= 1 ? .55 : edad === 2 ? .8 : 1;
     // Las vacas y garzas las mueve Vida.js; los árboles guardan cuánto se mecen.
@@ -436,7 +439,7 @@ export class Mapa extends Phaser.Scene {
     if (this.vida) this.vida.poner();
   }
   // Huella de una casilla: si cambia al cerrar el año (bosque, cenizas, erosión, derrumbe, obra), se redibuja.
-  huella(x, i) { return `${x.pt ?? ''}${x.g ? 'G' : ''}|${this.huellaExtra(x, i)}|${x.ru ? 'r' : ''}|${x.mk ? x.mk.t + x.mk.y + (x.mk.perm ? 'p' : '') : ''}|${x.t}|${x.b}|${x.q || 0}|${x.er || 0}|${x.dr || 0}|${x.nb ? Math.min(3, this.S.year - x.nb) : ''}|${x.b && x.u ? nivelObra(x) : 0}|${x.ob ? x.ob.p + '-' + Math.min(2, x.ob.det) + (x.ob.imp || '') + (x.ob.esp ? 'w' : '') : ''}|${x.cv ? x.cv + (C.CULTIVOS && x.cvDesde !== undefined && this.S.year < x.cvDesde + C.CULTIVOS.cultivos[x.cv].madura ? 'j' : '') : ''}|${x.pr || ''}${x.nv || ''}|${x.vida ?? ''}|${x.ob && x.ob.y === this.S.year ? 'e' : ''}${x.inaug !== undefined && this.S.year - x.inaug <= 1 ? 'i' : ''}`; } // fase 10: el cultivo y si ya produce
+  huella(x, i) { return `${x.pt ?? ''}${x.g ? 'G' : ''}|${this.huellaExtra(x, i)}|${x.ru ? 'r' : ''}|${x.mk ? x.mk.t + x.mk.y + (x.mk.perm ? 'p' : '') : ''}|${x.t}|${x.b}|${x.q || 0}|${x.er || 0}|${x.dr || 0}|${x.nb ? Math.min(3, this.S.year - x.nb) : ''}|${x.b && x.u ? nivelObra(x) : 0}|${x.ob ? x.ob.p + '-' + Math.min(2, x.ob.det) + (x.ob.imp || '') + (x.ob.esp ? 'w' : '') : ''}|${x.cv ? x.cv + (C.CULTIVOS && x.cvDesde !== undefined && this.S.year < x.cvDesde + C.CULTIVOS.cultivos[x.cv].madura ? 'j' : '') : ''}|${x.pr || ''}${x.nv || ''}|${x.vida ?? ''}|${x.tc ? 'T' : ''}${x.md !== undefined ? Math.ceil(x.md / 6) : ''}|${x.ob && x.ob.y === this.S.year ? 'e' : ''}${x.inaug !== undefined && this.S.year - x.inaug <= 1 ? 'i' : ''}`; } // fase 10: el cultivo y si ya produce
   // Fase 6: si el río cambió de curso, el terreno se vuelve a generar con el desvío y se repinta todo.
   revisarRio() {
     const n = desvios(this.S).length;

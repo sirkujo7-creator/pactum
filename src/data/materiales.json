@@ -158,5 +158,36 @@
     "sinOro": "No te alcanza el oro.",
     "bloqueoMetal": "Las polis que venden metal te cerraron el comercio: mejora tu relación con ellas (embajada, tratado de comercio o liga en 🌎 El mundo) o abre tu propia mina."
   },
-  "descuentoOro": 0.88
+  "descuentoOro": 0.88,
+  "tala": {
+    "maximo": 30,
+    "natural": 1,
+    "vuelve": 0.4,
+    "modos": {
+      "sostenible": {
+        "nombre": "Tala sostenible",
+        "produce": 8,
+        "saca": 6,
+        "replanta": 2,
+        "ambiente": 0,
+        "texto": "Se corta por partes y se resiembra: el bosque alcanza para siempre, pero da menos madera."
+      },
+      "intensiva": {
+        "nombre": "Tala intensiva",
+        "produce": 14,
+        "saca": 16,
+        "replanta": 0,
+        "ambiente": -0.6,
+        "texto": "Se corta todo lo que hay cerca: casi el doble de madera, pero el bosque se acaba en pocos años, baja el ambiente y la ladera queda pelada."
+      }
+    },
+    "textos": {
+      "agotado": "🪵 El aserradero se quedó sin bosque cerca: no hay madera que cortar hasta que vuelva a crecer.",
+      "talada": "🪓 La tala acabó con el bosque en {n} casilla{s}: solo quedan tocones.",
+      "volvio": "🌱 El bosque volvió a crecer en {n} casilla{s} talada{s}.",
+      "ficha": "Madera en pie alrededor: {m} (alcanza para unos {a} años al ritmo actual).",
+      "fichaSiempre": "Madera en pie alrededor: {m}. Al ritmo actual el bosque se renueva: alcanza para siempre.",
+      "leccion": "Un recurso renovable solo se renueva si se saca menos de lo que vuelve a crecer: es la idea del desarrollo sostenible (Informe Brundtland, 1987)."
+    }
+  }
 }

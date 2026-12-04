@@ -637,6 +637,7 @@ function platanoSolar(g, x, y) {
 // ---------- La casa ----------
 // era: 0 bahareque (un piso), 1 tapia con balcón (dos pisos), 2 ladrillo, 3 concreto. v: 0 a 3. hum: húmeda.
 function casa(g, era, v, hum, hist = [0, 1, 2, 5][era]) {
+  if (era === 3 && hist >= 3) return casaModerna(g, v, hum, hist); // las de las épocas modernas tienen silueta propia
   const R = mulberry(31 + v * 17 + era * 101), zo = ZOCALO[v], ca = CARPINTERIA[v];
   const pisos = era === 0 ? 1 : era === 3 ? (v === 1 ? 3 : 2) : 2, H = pisos === 1 ? 15 : pisos === 2 ? 25 : 34;
   const forma = [{ w: .66, d: .44, r0: -.08 }, { w: .56, d: .56, r0: -.04 }, { w: .8, d: .42, r0: -.06 }, { w: .48, d: .46, r0: -.14, c0: -.12 }][v];
@@ -689,6 +690,94 @@ function casa(g, era, v, hum, hist = [0, 1, 2, 5][era]) {
     tapia(g, Tz, tc, era, era < 2 ? zo : null, ca);
     const p = P(F.f + .26, F.a + .06); if (hist < 4 || era < 2) carreta(g, p[0], p[1]);
   }
+}
+
+
+// ---------- Casas de las épocas modernas (pedido de Juan: «las casas modernas se parecen entre sí») ----------
+// Cuatro siluetas distintas, como en los barrios del Tolima: v0 casa de interés social de un piso con teja ondulada de
+// asbesto; v1 casa «en obra negra» (primer piso pintado, los de arriba en ladrillo a la vista y varillas que asoman de
+// las columnas, esperando el siguiente piso); v2 casa de dos pisos con garaje, teja y balcón de vidrio; v3 casa con
+// local abajo (persiana metálica a medio subir y letrero) y la vivienda arriba.
+const PINTURA = ['#9CCBB4', '#E8C86A', '#E7A98A', '#9DB8D8'];
+const ETERNIT_C = { tipo: 'lamina', teja: '#C9C7BF', luz: '#DEDCD4', osc: '#9C9A92', linea: '#86847C' };
+function rejaVentana(g, F, cara, u, z, ancho, alto) { g.strokeStyle = '#2E2A28'; g.lineWidth = .35; for (let k = 0; k <= 4; k++) { const a = F.en(cara, u - ancho / 2 + ancho * k / 4, z), b = F.en(cara, u - ancho / 2 + ancho * k / 4, z + alto); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } }
+function persiana(g, F, cara, u0, u1, z0, z1, abierta) {
+  const zt = z0 + (z1 - z0) * abierta;
+  hueco(g, F, cara, u0, u1, z0, zt, '#2E2620'); // adentro del local
+  if (abierta > .05) { // la mercancía que se ve adentro
+    const R = mulberry(Math.round(u0 * 97)); for (let k = 0; k < 7; k++) { const p = F.en(cara, u0 + (u1 - u0) * (.1 + .8 * R()), z0 + 1 + R() * (zt - z0 - 2)); g.fillStyle = ['#D9622B', '#E8C04A', '#5F8FB0', '#B23A2E', '#6E9A3A'][k % 5]; g.fillRect(p[0] - .8, p[1] - .8, 1.6, 1.4); }
+  }
+  rellena(g, [F.en(cara, u0, zt), F.en(cara, u1, zt), F.en(cara, u1, z1), F.en(cara, u0, z1)], '#9AA0A4', 'rgba(40,40,40,.5)', .3);
+  g.strokeStyle = 'rgba(50,55,60,.45)'; g.lineWidth = .3; for (let z = zt + .7; z < z1; z += .9) { const a = F.en(cara, u0, z), b = F.en(cara, u1, z); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } // lamas
+}
+function letreroLocal(g, F, cara, u0, u1, z, alto, fondo, texto) {
+  const pts = [F.en(cara, u0, z), F.en(cara, u1, z), F.en(cara, u1, z + alto), F.en(cara, u0, z + alto)];
+  rellena(g, pts, fondo, 'rgba(40,30,20,.6)', .35);
+  const a = F.en(cara, u0, z + alto * .5), b = F.en(cara, u1, z + alto * .5);
+  g.save(); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); g.transform(1, (b[1] - a[1]) / (b[0] - a[0]), 0, 1, 0, 0);
+  g.fillStyle = '#FFFFFF'; g.font = `bold ${alto * .62}px Alegreya Sans, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(texto, 0, .2); g.restore();
+}
+function columna(g, F, cara, u, z0, z1, col) { const w = .035; rellena(g, [F.en(cara, u - w, z0), F.en(cara, u + w, z0), F.en(cara, u + w, z1), F.en(cara, u - w, z1)], col, 'rgba(60,55,50,.35)', .25); }
+function casaModerna(g, v, hum, hist) {
+  const R = mulberry(431 + v * 29), pint = PINTURA[v], vid = { vidrio: '#7FA6BC', marco: '#F4F1E8', postigos: false };
+  if (v === 0) { // interés social: un piso, teja de asbesto, reja al frente
+    const F = caras(.62, .46, 13, -.06); sombraCasa(g, F);
+    muros(g, F, pint, '#6E6A62'); if (hum) humedad(g, F, R, '#8A8478');
+    puerta(g, F, 'izq', .3, .15, 9.5, '#5E6870', false); rejaVentana(g, F, 'izq', .3, 0, .15, 9.5);
+    ventana(g, F, 'izq', .72, 4, .2, 5, null, vid); rejaVentana(g, F, 'izq', .72, 4, .2, 5);
+    ventana(g, F, 'der', .5, 4, .2, 5, null, vid);
+    dosAguas(g, F, 6.5, { ...ETERNIT_C, hastial: pint });
+    // antejardín con reja baja
+    const f2 = F.f + .2; g.strokeStyle = '#3A3634'; g.lineWidth = .4;
+    for (let k = 0; k <= 14; k++) { const c = F.a + (F.b - F.a) * k / 14, p = P(f2, c), q = P(f2, c, 3.4); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); }
+    { const a = P(f2, F.a, 3.4), b = P(f2, F.b, 3.4); g.lineWidth = .7; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+    materas(g, [P(F.f + .1, F.a + .5), P(F.f + .1, F.a + .9)]);
+    if (hist >= 5) { const d = F.en('der', .3, 11); parabolica(g, d[0], d[1]); }
+    return;
+  }
+  if (v === 1) { // obra negra: primer piso pintado, arriba ladrillo a la vista, varillas
+    const F = caras(.52, .5, 30, -.06), F1 = caras(.52, .5, 10, -.06), F2 = caras(.52, .5, 20, -.06, 0, 10);
+    sombraCasa(g, F);
+    muros(g, F1, pint, '#5E5A54'); muros(g, F2, K.ladrillo, null, { ladrillo: true });
+    for (const u of [.02, .98]) { columna(g, F2, 'izq', u, 0, 20, '#A8A49C'); } columna(g, F2, 'der', .97, 0, 20, '#8E8A82');
+    for (const z of [0, 10]) { const a = F2.en('izq', 0, z), b = F2.en('izq', 1, z), c = F2.en('der', 1, z); rellena(g, [a, b, [b[0], b[1] - 1.2], [a[0], a[1] - 1.2]], '#B4B0A6', null); rellena(g, [b, c, [c[0], c[1] - 1.2], [b[0], b[1] - 1.2]], '#8E8A82', null); } // placas de concreto
+    puerta(g, F1, 'izq', .25, .16, 8.5, '#4A5058', false); ventana(g, F1, 'izq', .7, 3.5, .22, 4.5, null, vid); rejaVentana(g, F1, 'izq', .7, 3.5, .22, 4.5);
+    ventana(g, F2, 'izq', .3, 3, .18, 5.5, null, vid); hueco(g, F2, 'izq', .62, .82, 3, 8.5, '#2A2420'); // un vano todavía sin ventana
+    ventana(g, F2, 'izq', .5, 13, .2, 5, null, vid); hueco(g, F2, 'der', .4, .62, 13, 18, '#2A2420');
+    terraza(g, F, K.ladrillo, { limpio: true });
+    // varillas que asoman de las columnas
+    const H = F.z0 + F.H + 2.6; g.strokeStyle = '#5A4A3E'; g.lineWidth = .35;
+    for (const [r, c] of [[F.f, F.a], [F.f, F.b], [F.t, F.b], [F.t, F.a]]) for (let k = 0; k < 4; k++) { const p = P(r + (k % 2 ? .015 : -.015), c + (k > 1 ? .015 : -.015), H), q = [p[0] + (R() - .5) * .8, p[1] - 4 - R() * 2]; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); }
+    { const q = P(F.t + .14, F.a + .16, H); cilindro(g, q[0], q[1], 2.8, 5.2, '#2E2E30', { arriba: 2.6, aros: 3, tapa: '#3E3E42' }); }
+    { const a = P(F.f - .05, F.a + .1, H + 1.5), b = P(F.f - .05, F.b - .1, H + 1.5); g.strokeStyle = '#E8E4DA'; g.lineWidth = .3; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2, ...b); g.stroke(); } // cuerda de la ropa en la azotea
+    return;
+  }
+  if (v === 2) { // dos pisos con garaje, teja y balcón de vidrio
+    const F = caras(.66, .5, 22, -.06); sombraCasa(g, F);
+    muros(g, F, pint, '#6A6E72'); if (hum) humedad(g, F, R, '#8A8478');
+    hueco(g, F, 'izq', .08, .42, 0, 8.5, '#7A8086'); g.strokeStyle = 'rgba(40,45,50,.5)'; g.lineWidth = .3; for (let z = .8; z < 8.5; z += 1) { const a = F.en('izq', .08, z), b = F.en('izq', .42, z); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } // garaje
+    puerta(g, F, 'izq', .58, .13, 8.5, '#6E4A2E', false); ventana(g, F, 'izq', .82, 3.5, .18, 5, null, vid);
+    ventana(g, F, 'der', .5, 3.5, .22, 5, null, vid);
+    ventana(g, F, 'izq', .3, 13, .3, 6.5, null, vid); ventana(g, F, 'izq', .75, 13, .18, 6, null, vid); ventana(g, F, 'der', .5, 13, .22, 6, null, vid);
+    // balcón de vidrio
+    { const f = F.f, a = F.a + (F.b - F.a) * .1, b = F.a + (F.b - F.a) * .52, z = F.z0 + 11, s2 = .1; rellena(g, [P(f, a, z), P(f, b, z), P(f + s2, b, z), P(f + s2, a, z)], '#B4B0A6'); rellena(g, [P(f + s2, a, z), P(f + s2, b, z), P(f + s2, b, z - 1), P(f + s2, a, z - 1)], '#8E8A82'); rellena(g, [P(f + s2, a, z), P(f + s2, b, z), P(f + s2, b, z + 4), P(f + s2, a, z + 4)], 'rgba(170,205,220,.45)', 'rgba(220,235,240,.9)', .35); }
+    cuatroAguas(g, F, 9, { ...MAT.tejaNueva, hastial: pint });
+    { const p = P(F.f + .22, F.a + .12); carroCasa(g, p[0] + 4, p[1] + 2, ['#B9442F', '#2F5D8A', '#E8E4DA'][hist % 3]); }
+    if (hist >= 5) { const d = F.en('der', .25, 20); parabolica(g, d[0], d[1]); }
+    return;
+  }
+  // v3: local abajo y vivienda arriba
+  const F = caras(.58, .46, 24, -.08), F1 = caras(.58, .46, 10, -.08);
+  sombraCasa(g, F); muros(g, F, pint, null); if (hum) humedad(g, F, R, '#8A8478');
+  persiana(g, F1, 'izq', .08, .62, 0, 8.2, .55);
+  const L = ['TIENDA', 'DROGUERÍA', 'PANADERÍA', 'MISCELÁNEA'][hist % 4];
+  letreroLocal(g, F1, 'izq', .05, .66, 8.7, 3.4, ['#B23A2E', '#2F7A4E', '#C47A1E', '#2F5D8A'][hist % 4], L);
+  puerta(g, F1, 'izq', .82, .13, 8.5, '#4A5058', false);
+  ventana(g, F, 'der', .5, 3.5, .2, 5, null, vid);
+  ventana(g, F, 'izq', .25, 14, .16, 6.5, null, vid); ventana(g, F, 'izq', .55, 14, .16, 6.5, null, vid); ventana(g, F, 'der', .5, 14, .2, 6, null, vid);
+  terraza(g, F, pint, { limpio: true });
+  { const H = F.z0 + F.H + 2.6, q = P(F.t + .14, F.b - .16, H); cilindro(g, q[0], q[1], 2.8, 5.2, '#2E2E30', { arriba: 2.6, aros: 3, tapa: '#3E3E42' }); }
+  void ETERNIT_C;
 }
 
 // ---------- El rancho (nivel de vida más bajo; idea de Anno) ----------

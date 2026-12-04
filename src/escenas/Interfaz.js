@@ -13,6 +13,7 @@ import {
   vecindadActiva, vecindarioDe, bonoFabrica, bonoMercado, rasgosActivos, rasgoPendiente, opcionesRasgo, elegirRasgo, rasgosElegidos, fiestaDelPueblo, todasLasLeyes as leyesTodas,
   familiasActivas, estadoFamilias, cartaRecibida, cartasRecibidas, datosFamilia, datosObjeto, miembrosFamilia, listaFamilias, listaObjetos, epilogo, representantes,
   deSuEpoca, consultaDe, faltanRequisitos, habitante, habitantesActivos, vivos, padron, biografia, suenoDe, familiaDe, oficioHabitante, edadDe, conocer, personalActivo, necesidadPersonal, personal, factorPersonal, costoContratar, contratar,
+  talaActiva, estadoTala, cambiarTala,
 } from '../core/index.js';
 import { montarCarta, fichaLugar } from './mundo.js';
 import { pintarPlano, casillaPlano, USOS, usoDe, capasPlano, leyendaPlano } from './plano.js';
@@ -879,6 +880,7 @@ export class Interfaz {
       if (puedeDecidirObra(S, i) && !S.over) hijos.push(el('button', { class: 'btn', style: 'grid-column:1/-1', on: { click: () => this.decisionObra(i) } }, `${datosDecisionObra(x.b).icono} ${C.OBRADEC.boton}`)); // decisión propia del edificio
       const nr = !x.ob ? nombreReal(S, i) : null; if (nr) hijos.push(el('span', { class: 'placa', style: 'grid-column:1/-1', html: `<b>📍 ${C.PLACAS.nombresTitulo}:</b> ${nr}` })); const placa = placaDe(S, x.b), vs = versoDe(x.b); if (placa) hijos.push(el('span', { class: 'placa', style: 'grid-column:1/-1', html: `<b>🪧 ${C.PLACAS.titulo}</b> ${placa}${vs ? `<br><i class="verso-placa">«${vs.texto}» — ${vs.autor}, ${vs.obra}</i>` : ''}` }));
       if (x.b === 'taller' && industriaActiva(S) && !x.ob) hijos.push(this.fichaFabrica(i)); // fase 11
+      if (x.b === 'aserradero' && talaActiva(S) && !x.ob) hijos.push(this.fichaTala(i)); // tala con madera limitada y renovable
       const suelo = this.textoSuelo(i);
       if (suelo) hijos.push(el('span', { class: 'suelo', text: suelo }));
       if (x.b !== 'casa' && aislada(S, i)) hijos.push(el('span', { class: 'especial neg', text: `🛤️ ${C.CALLES.aislada.ficha}` }));
@@ -1651,6 +1653,15 @@ export class Interfaz {
     if (!D.insumo) return '';
     const I = insumo(this.S, pr);
     return T.insumo.replace('{insumo}', nombreInsumo(pr)).replace('{tiene}', I.tiene).replace('{necesita}', I.necesita);
+  }
+  // Tala del aserradero: cuánta madera queda alrededor y el modo (sostenible o intensiva).
+  fichaTala(i) {
+    const S = this.S, T = C.MAT.tala, E = estadoTala(S, i), M = T.modos[E.modo];
+    const linea = E.anios === null ? T.textos.fichaSiempre.replace('{m}', E.m) : T.textos.ficha.replace('{m}', E.m).replace('{a}', E.anios);
+    return el('div', { class: 'aporte', style: 'grid-column:1/-1' }, [
+      el('span', { html: `<b>🪓 ${M.nombre}.</b> ${M.texto}<br>${E.anios !== null && E.anios < 6 ? `<span class="neg">${linea}</span>` : linea}<br><small>${T.textos.leccion}</small>` }),
+      ...Object.entries(T.modos).filter(([k]) => k !== E.modo).map(([k, m]) => el('button', { class: 'btn', style: 'margin-top:6px', ...(S.over ? { disabled: '' } : {}), on: { click: () => { cambiarTala(S, i, k); this.toast(`${m.nombre}: ${m.texto}`); this.render(); this.abrirFicha(i); } } }, `Cambiar a ${m.nombre.toLowerCase()}`))
+    ]);
   }
   fichaFabrica(i) {
     const S = this.S, x = S.map[i], pr = productoDe(x), D = datosProducto(pr), p = produccionFabrica(S, i), T = C.INDUSTRIA.textos;
