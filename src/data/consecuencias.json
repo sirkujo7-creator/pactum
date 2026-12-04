@@ -380,5 +380,337 @@
       "oro": -20
     },
     "porque": "Lo que se construye sobre un recurso que se agota, se cae con él."
+  },
+  "maestra_vuelve": {
+    "icono": "📚",
+    "titulo": "La niña que aprendió a leer",
+    "texto": "La primera niña que aprendió a leer en la escuela pública vuelve al pueblo como maestra normalista, y abre la escuela de la vereda.",
+    "efectos": {
+      "igualdad": 3,
+      "animo": 3
+    },
+    "porque": "Una escuela pública da frutos una generación después.",
+    "tipo": "bueno"
+  },
+  "sin_letras": {
+    "icono": "✍️",
+    "titulo": "Una generación sin letras",
+    "texto": "Casi nadie en el pueblo sabe leer los contratos: los compradores de tierras se aprovechan y firman a su gusto.",
+    "efectos": {
+      "campesinos": -3,
+      "igualdad": -3
+    },
+    "porque": "Lo que no se invierte en escuela se paga después en desigualdad."
+  },
+  "resguardo_bosque": {
+    "icono": "🌳",
+    "titulo": "El bosque del resguardo",
+    "texto": "El bosque del resguardo sigue en pie y sus quebradas no se secaron en el verano: el agua baja limpia para todos.",
+    "efectos": {
+      "ambiente": 4,
+      "alimento": 10
+    },
+    "porque": "Los pueblos indígenas cuidan bosques que nos sirven a todos.",
+    "tipo": "bueno"
+  },
+  "pleito_pijao": {
+    "icono": "📜",
+    "titulo": "El pleito vuelve",
+    "texto": "Los nietos del cabildo vuelven con los títulos coloniales y un abogado: el pleito por las tierras del resguardo se reabre.",
+    "efectos": {
+      "confianza": -4,
+      "elite": -2
+    },
+    "porque": "Un conflicto que no se resuelve no desaparece: se hereda."
+  },
+  "quina_resiembra": {
+    "icono": "🌱",
+    "titulo": "La quina resembrada",
+    "texto": "Los árboles de quina que se resembraron ya dan corteza: el negocio sigue aquí cuando en otros pueblos se acabó.",
+    "efectos": {
+      "oro": 30,
+      "ambiente": 2
+    },
+    "porque": "Extraer con límites permite que el recurso dure.",
+    "tipo": "bueno"
+  },
+  "escogedoras_hijas": {
+    "icono": "🎓",
+    "titulo": "Los hijos de las escogedoras",
+    "texto": "Los hijos de las escogedoras, que crecieron en la guardería, son los primeros bachilleres del barrio.",
+    "efectos": {
+      "igualdad": 3,
+      "artesanos": 2
+    },
+    "porque": "Cuidar a los niños de las trabajadoras cambia el destino de una familia.",
+    "tipo": "bueno"
+  },
+  "escogedoras_cansadas": {
+    "icono": "😷",
+    "titulo": "El polvo del café",
+    "texto": "Sin jornada fija, varias escogedoras enferman de los pulmones por el polvo de la trilladora.",
+    "efectos": {
+      "habitantes": -2,
+      "artesanos": -3
+    },
+    "porque": "Lo que el Estado no regula lo paga la salud de los trabajadores."
+  },
+  "banda_premio": {
+    "icono": "🎺",
+    "titulo": "El bambuco ganador",
+    "texto": "Un muchacho que empezó en la banda municipal gana un concurso nacional de bambuco con el nombre del pueblo.",
+    "efectos": {
+      "animo": 4,
+      "confianza": 2
+    },
+    "porque": "La cultura que se siembra hoy da orgullo mañana.",
+    "tipo": "bueno"
+  },
+  "familias_testigos": {
+    "icono": "⚖️",
+    "titulo": "Los testigos hablan",
+    "texto": "Las familias que protegiste declaran ante el juez: los nombres de los pájaros salen a la luz.",
+    "efectos": {
+      "confianza": 5,
+      "elite": -2
+    },
+    "porque": "Proteger a las víctimas es también proteger la verdad.",
+    "tipo": "bueno"
+  },
+  "venganza_bandolero": {
+    "icono": "🔥",
+    "titulo": "La venganza",
+    "texto": "Los compañeros del bandolero muerto vuelven a las veredas para vengarlo.",
+    "efectos": {
+      "habitantes": -2,
+      "animo": -3,
+      "campesinos": -2
+    },
+    "porque": "La fuerza sin justicia puede encender otra ronda de violencia."
+  },
+  "medico_vuelve": {
+    "icono": "🩺",
+    "titulo": "Vuelve un médico",
+    "texto": "Un hijo de campesinos que estudió con el crédito vuelve al pueblo como médico y atiende en las veredas.",
+    "efectos": {
+      "animo": 3,
+      "habitantes": 2,
+      "igualdad": 2
+    },
+    "porque": "Invertir en el campo devuelve gente preparada.",
+    "tipo": "bueno"
+  },
+  "barrios_ladera": {
+    "icono": "🏚️",
+    "titulo": "Ranchos en la ladera",
+    "texto": "Los que llegaron del campo levantaron ranchos en la ladera, sin agua ni alcantarillado.",
+    "efectos": {
+      "igualdad": -3,
+      "ambiente": -2,
+      "animo": -2
+    },
+    "porque": "Dejar que cada uno decida, sin Estado, termina en barrios sin servicios."
+  },
+  "arroceros_duenos": {
+    "icono": "🌾",
+    "titulo": "Los dueños del agua",
+    "texto": "Los arroceros que pagaron el distrito ahora deciden quién recibe el agua; los pequeños quedan al final del canal.",
+    "efectos": {
+      "campesinos": -3,
+      "igualdad": -3
+    },
+    "porque": "Quien paga la obra pública puede terminar mandando en ella."
+  },
+  "rio_sano": {
+    "icono": "🐟",
+    "titulo": "El río sigue vivo",
+    "texto": "El río que cuidaste sigue con peces; los pescadores de abajo lo agradecen.",
+    "efectos": {
+      "ambiente": 3,
+      "alimento": 10
+    },
+    "porque": "Cuidar el agua es cuidar la comida.",
+    "tipo": "bueno"
+  },
+  "huelga_grande": {
+    "icono": "✊",
+    "titulo": "La huelga general",
+    "texto": "Los obreros que no fueron escuchados se van a la huelga: la fábrica para un mes.",
+    "efectos": {
+      "oro": -25,
+      "artesanos": -2,
+      "confianza": -2
+    },
+    "porque": "Un conflicto laboral reprimido suele volver más grande."
+  },
+  "resiembra_coca": {
+    "icono": "🌿",
+    "titulo": "La coca vuelve",
+    "texto": "La coca aparece de nuevo más arriba, en el bosque: los campesinos no tenían otra cosa que sembrar.",
+    "efectos": {
+      "ambiente": -4,
+      "campesinos": -2,
+      "confianza": -2
+    },
+    "porque": "Erradicar sin alternativa empuja el cultivo a otra parte."
+  },
+  "cacao_exporta": {
+    "icono": "🍫",
+    "titulo": "El cacao de la paz",
+    "texto": "El cacao de las familias que sustituyeron se exporta: ya nadie quiere volver a la coca.",
+    "efectos": {
+      "oro": 25,
+      "campesinos": 3
+    },
+    "porque": "La sustitución con acompañamiento tarda, pero dura.",
+    "tipo": "bueno"
+  },
+  "jovenes_criticos": {
+    "icono": "🔍",
+    "titulo": "Lectores críticos",
+    "texto": "Los jóvenes de los talleres desmontan solos la siguiente cadena de mentiras antes de que crezca.",
+    "efectos": {
+      "confianza": 4
+    },
+    "porque": "Enseñar a leer críticamente protege a la democracia.",
+    "tipo": "bueno"
+  },
+  "vereda_digital": {
+    "icono": "💻",
+    "titulo": "Café por internet",
+    "texto": "Una muchacha de la vereda vende su café por internet a otro continente; otros jóvenes deciden quedarse en el campo.",
+    "efectos": {
+      "oro": 15,
+      "campesinos": 3
+    },
+    "porque": "La conectividad puede frenar el éxodo del campo.",
+    "tipo": "bueno"
+  },
+  "brecha_digital": {
+    "icono": "📵",
+    "titulo": "El campo envejece",
+    "texto": "Los jóvenes de las veredas sin internet se van a la ciudad: en el campo quedan los viejos.",
+    "efectos": {
+      "habitantes": -3,
+      "campesinos": -2
+    },
+    "porque": "La brecha digital también es una brecha entre el campo y la ciudad."
+  },
+  "migrantes_negocios": {
+    "icono": "🥖",
+    "titulo": "Panaderías nuevas",
+    "texto": "Las familias migrantes que recibiste abrieron panaderías y talleres: pagan impuestos y dan empleo.",
+    "efectos": {
+      "oro": 20,
+      "animo": 2
+    },
+    "porque": "Integrar a los migrantes suele devolver más de lo que cuesta.",
+    "tipo": "bueno"
+  },
+  "trocha": {
+    "icono": "🚧",
+    "titulo": "La trocha",
+    "texto": "Los que no pudieron pasar abrieron una trocha por el monte, sin control y con armados cobrando el paso.",
+    "efectos": {
+      "confianza": -3,
+      "igualdad": -2
+    },
+    "porque": "Cerrar la frontera no detiene a quien huye: lo empuja a la ilegalidad."
+  },
+  "ladera_derrumbe": {
+    "icono": "⛰️",
+    "titulo": "La ladera se viene abajo",
+    "texto": "La ladera sin árboles se derrumba en el invierno y tapa el camino.",
+    "efectos": {
+      "ambiente": -3,
+      "oro": -20,
+      "campesinos": -2
+    },
+    "porque": "Quitar el bosque de una pendiente la deja sin raíces que la sostengan."
+  },
+  "ninos_sin_letras": {
+    "icono": "👷",
+    "titulo": "Obreros sin estudio",
+    "texto": "Los niños que trabajaron en la fábrica son hoy adultos que no saben leer y no pueden ascender.",
+    "efectos": {
+      "igualdad": -3,
+      "artesanos": -2
+    },
+    "porque": "El trabajo infantil roba el futuro, no solo la infancia."
+  },
+  "tecnicos": {
+    "icono": "🔧",
+    "titulo": "Los técnicos del pueblo",
+    "texto": "Los niños del almuerzo escolar son hoy los técnicos que mantienen las máquinas de la fábrica.",
+    "efectos": {
+      "oro": 15,
+      "artesanos": 3
+    },
+    "porque": "La escuela es la mejor inversión industrial.",
+    "tipo": "bueno"
+  },
+  "lengua_viva": {
+    "icono": "🗣️",
+    "titulo": "La lengua sigue viva",
+    "texto": "Los niños del resguardo hablan las dos lenguas, y una antropóloga viene a escuchar a los abuelos.",
+    "efectos": {
+      "animo": 3,
+      "confianza": 2
+    },
+    "porque": "Una lengua viva es una forma de ver el mundo que no se pierde.",
+    "tipo": "bueno"
+  },
+  "tierra_concentrada": {
+    "icono": "🏞️",
+    "titulo": "La tierra se concentra",
+    "texto": "Sin empuje del gobierno, el instituto casi no repartió: la tierra sigue en pocas manos.",
+    "efectos": {
+      "igualdad": -4,
+      "campesinos": -3
+    },
+    "porque": "Las reformas que nadie impulsa se quedan en el papel."
+  },
+  "restitucion_tarde": {
+    "icono": "⏳",
+    "titulo": "Cansados de esperar",
+    "texto": "Los reclamantes, cansados de esperar, entran a sus antiguas tierras; hay choques con los ocupantes.",
+    "efectos": {
+      "confianza": -4,
+      "habitantes": -1
+    },
+    "porque": "Una justicia que tarda demasiado deja de parecer justicia."
+  },
+  "palomas_brote": {
+    "icono": "🕊️",
+    "titulo": "Un brote en el mercado",
+    "texto": "Las vendedoras del mercado enferman con fiebre y diarrea: el médico culpa a la comida ensuciada por las palomas.",
+    "efectos": {
+      "habitantes": -3,
+      "animo": -3,
+      "confianza": -2
+    },
+    "porque": "Donde se juntan sobras, animales y gente, las enfermedades pasan de unos a otros."
+  },
+  "basurero_enfermedad": {
+    "icono": "🦟",
+    "titulo": "Ratas y moscas",
+    "texto": "El basurero se llenó de ratas y moscas: hay diarrea y fiebre en las casas cercanas, y la quebrada baja sucia.",
+    "efectos": {
+      "habitantes": -4,
+      "animo": -3,
+      "ambiente": -3
+    },
+    "porque": "La basura sin manejo se convierte en un problema de salud pública."
+  },
+  "rabia": {
+    "icono": "🐕",
+    "titulo": "Un caso de rabia",
+    "texto": "Un perro sin vacuna mordió a dos niños: uno de ellos murió de rabia. Las madres marchan a la plaza.",
+    "efectos": {
+      "habitantes": -1,
+      "animo": -4,
+      "confianza": -3
+    },
+    "porque": "Una vacuna barata a tiempo evita una tragedia."
   }
 }

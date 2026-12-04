@@ -257,6 +257,28 @@ function paloma(g, pose) {
 
 // ---------- Hoja ----------
 // [clave, ancho, alto, anclaX, anclaY, pintura] en píxeles del mundo.
+// Basurero a cielo abierto (problema del pueblo: ambiente bajo): montón irregular de basura con bultos, cáscaras,
+// papeles, latas, un guacal roto y un charco sucio; los gallinazos que vuelan encima los pone Vida.
+function basurero(g) {
+  const R = mulberry(77);
+  sombraPie(g, 0, 0, 12, 4, .2);
+  elip(g, 2.5, 1.2, 7, 2, 'rgba(70,62,40,.35)'); // charco sucio que escurre
+  const monton = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); for (let k = 0; k <= 16; k++) { const a = Math.PI + k / 16 * Math.PI, r = .75 + R() * .35; const px = x + Math.cos(a) * rx * r, py = y + Math.sin(a) * ry * r * 2.2; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill(); };
+  monton(0, 0, 10, 3.4, '#5E5038'); monton(-1.5, -.6, 7, 2.9, '#74644A'); monton(1, -1.4, 4.5, 2.2, '#86765A');
+  const luz = g.createRadialGradient(-2.5, -6, .5, -2.5, -6, 6); luz.addColorStop(0, 'rgba(255,240,200,.3)'); luz.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = luz; g.beginPath(); g.ellipse(-2, -4, 6, 3.5, 0, 0, 7); g.fill(); // luz arriba a la izquierda
+  const cosa = (x, y, t, k) => {
+    if (t < .25) elip(g, x, y, .7, .45, ['#2E2E30', '#3A4A3A', '#E8E2D2', '#3A5A8A'][k % 4]); // bolsas
+    else if (t < .45) { g.fillStyle = '#E8E0C8'; g.save(); g.translate(x, y); g.rotate(R() - .5); g.fillRect(-.5, -.3, 1, .6); g.restore(); } // papeles
+    else if (t < .6) elip(g, x, y, .6, .22, '#C9A63A', R() - .5); // cáscaras de plátano
+    else if (t < .72) cilindro(g, x, y + .3, .28, .55, ['#B23A2E', '#7AA6C8', '#9A9A9A'][k % 3]); // latas
+    else elip(g, x, y, .35, .22, '#3A2E1E');
+  };
+  for (let k = 0; k < 60; k++) { const a = R() * Math.PI, rr = Math.sqrt(R()), x = Math.cos(a) * 9 * rr, y = -Math.sin(a) * 6.5 * rr * (1 - rr * .3) + .3; cosa(x, y, R(), k); } // sobre el montón
+  for (let k = 0; k < 16; k++) { const a = R() * Math.PI * 2, x = Math.cos(a) * (10 + R() * 4), y = Math.sin(a) * (3 + R() * 1.5) + .8; cosa(x, y, R() * .6, k); } // regada alrededor
+  const p = Q(.08, .18); cajaPx(g, p[0], p[1], .09, .07, 1.6, '#A87A48', { izq: '#C49464', top: '#8A6036' }); // guacal roto
+  linea(g, [p[0] - 1.2, p[1] - 1.8], [p[0] + .8, p[1] - .4], .3, '#5A3E22');
+  g.fillStyle = 'rgba(30,30,30,.7)'; for (let k = 0; k < 9; k++) g.fillRect(-4 + R() * 9, -6 - R() * 4, .3, .3); // moscas
+}
 function recetas() {
   return [
     ['bancaNueva', 16, 10, 8, 6, bancaNueva], ['bancaVieja', 16, 10, 8, 6, g => bancoMadera(g, 0, 0)],
@@ -264,7 +286,7 @@ function recetas() {
     ['tienda0', 30, 30, 14, 21, g => tienda(g, false, 'frente')], ['tienda1', 30, 30, 14, 21, g => tienda(g, true, 'frente')], ['tienda0A', 30, 30, 14, 21, g => tienda(g, false, 'atras')], ['tienda1A', 30, 30, 14, 21, g => tienda(g, true, 'atras')], ['taburete', 6, 6, 3, 4, g => taburete(g, 0, 0, true)],
     ['mesaDomino', 14, 12, 7, 7, g => mesaJuego(g, false)], ['mesaParques', 14, 12, 7, 7, g => mesaJuego(g, true)],
     ['canchaTejo', 44, 24, 22, 14, canchaTejo], ['tejoDisco', 4, 3, 2, 1.5, tejoDisco],
-    ['pozo', 18, 24, 9, 17, pozo], ['alberca', 22, 16, 11, 10, alberca],
+    ['basurero', 54, 38, 27, 23, g => { g.scale(2, 2); basurero(g); }], ['pozo', 18, 24, 9, 17, pozo], ['alberca', 22, 16, 11, 10, alberca],
     ['huerta0', 34, 24, 17, 13, g => huerta(g, 0)], ['huerta1', 34, 24, 17, 13, g => huerta(g, 1)],
     ['columpio', 30, 22, 15, 15, columpio], ['columpioSilla', 6, 12, 3, 1, columpioSilla],
     ['balancin', 16, 8, 8, 5, balancin], ['balancinTabla', 26, 12, 13, 7, balancinTabla],

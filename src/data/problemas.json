@@ -1,0 +1,140 @@
+{
+  "leccion": "Lo que se ve en un pueblo habla de cómo se gobierna: las palomas comen lo que sobra del mercado, los gallinazos llegan donde hay basura y los perros sin dueño se multiplican donde hay pobreza. Resolver un problema siempre cuesta algo; dejarlo también.",
+  "problemas": {
+    "palomas": {
+      "icono": "🕊️",
+      "umbral": 3,
+      "condicion": {
+        "mercados": 2
+      },
+      "aparece": "🕊️ Las palomas se multiplican alrededor del mercado: comen lo que sobra en los puestos.",
+      "titulo": "Las palomas de la plaza",
+      "texto": "Hay palomas por todas partes: sobre los toldos del mercado, en la pila y en los aleros. Las vendedoras se quejan de que ensucian la comida; los niños las persiguen y los viejos les echan migas. El médico advierte que pueden traer enfermedades.",
+      "opciones": [
+        {
+          "texto": "Cazarlas y espantarlas",
+          "efectos": {
+            "oro": -6,
+            "animo": -2,
+            "ambiente": -1
+          },
+          "porque": "Se acaba el problema rápido, pero a los niños y a los viejos les duele: las palomas también son parte de la plaza.",
+          "dura": 20
+        },
+        {
+          "texto": "Comederos lejos del mercado y limpieza diaria",
+          "efectos": {
+            "oro": -24,
+            "confianza": 1
+          },
+          "porque": "Cuesta más, pero las palomas siguen y la comida queda limpia: se ataca la causa (las sobras), no al animal.",
+          "dura": 24
+        },
+        {
+          "texto": "Dejarlas: son parte de la plaza",
+          "efectos": {
+            "animo": 1
+          },
+          "porque": "No cuesta nada hoy. Pero donde se juntan las sobras, las palomas y la gente, una enfermedad puede pasar de unas a otros.",
+          "dura": 14,
+          "sigue": true,
+          "despues": {
+            "anios": 4,
+            "id": "palomas_brote",
+            "probabilidad": 0.5
+          }
+        }
+      ]
+    },
+    "basurero": {
+      "icono": "🦅",
+      "umbral": 2,
+      "condicion": {
+        "ambienteBajo": 45,
+        "habitantes": 40
+      },
+      "aparece": "🦅 Al borde del pueblo crece un basurero a cielo abierto y los gallinazos vuelan encima.",
+      "titulo": "El basurero y los gallinazos",
+      "texto": "La basura se amontona en un potrero al borde del pueblo. Los gallinazos vuelan en círculos sobre ella, los perros la riegan por el camino y cuando llueve el agua sucia baja hacia la quebrada.",
+      "opciones": [
+        {
+          "texto": "Hacer un relleno sanitario",
+          "efectos": {
+            "oro": -40,
+            "ambiente": 4,
+            "confianza": 1
+          },
+          "porque": "Es caro, pero la basura queda enterrada en capas y el agua no se contamina: así se hace en las ciudades.",
+          "dura": 26
+        },
+        {
+          "texto": "Quemar la basura cada semana",
+          "efectos": {
+            "oro": -8,
+            "ambiente": -3,
+            "animo": -1
+          },
+          "porque": "Es barato y el montón desaparece, pero el humo llega a las casas y ensucia el aire.",
+          "dura": 16
+        },
+        {
+          "texto": "Dejarlo como está",
+          "efectos": {},
+          "porque": "No cuesta nada hoy, pero la basura al aire libre trae ratas, moscas y enfermedades.",
+          "dura": 14,
+          "sigue": true,
+          "despues": {
+            "anios": 3,
+            "id": "basurero_enfermedad",
+            "probabilidad": 0.6
+          }
+        }
+      ]
+    },
+    "perros": {
+      "icono": "🐕",
+      "umbral": 3,
+      "condicion": {
+        "ranchos": 4
+      },
+      "aparece": "🐕 Hay perros sin dueño en la plaza: en los ranchos ya no alcanza la comida para ellos.",
+      "titulo": "Los perros sin dueño",
+      "texto": "Una jauría de perros flacos ronda la plaza y el mercado. Son de las familias más pobres, que ya no pueden darles de comer. Un niño fue mordido la semana pasada y las madres piden que se haga algo.",
+      "opciones": [
+        {
+          "texto": "Campaña de vacunación y esterilización",
+          "efectos": {
+            "oro": -20,
+            "confianza": 2,
+            "campesinos": 1
+          },
+          "porque": "Es la solución de fondo: los perros quedan sanos y dejan de multiplicarse. Cuesta, y tarda en notarse.",
+          "dura": 22
+        },
+        {
+          "texto": "Recogerlos en una perrera",
+          "efectos": {
+            "oro": -8,
+            "animo": -2,
+            "campesinos": -1
+          },
+          "porque": "La plaza queda limpia pronto, pero a muchas familias les quitan su perro y les duele.",
+          "dura": 16
+        },
+        {
+          "texto": "No hacer nada",
+          "efectos": {},
+          "porque": "Los perros no son prioridad del gobierno. Pero un perro sin vacuna puede traer la rabia.",
+          "dura": 14,
+          "sigue": true,
+          "despues": {
+            "anios": 3,
+            "id": "rabia",
+            "probabilidad": 0.45
+          }
+        }
+      ]
+    }
+  },
+  "maxVeces": 2
+}

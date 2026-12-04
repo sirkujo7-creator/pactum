@@ -3,7 +3,7 @@
 // de tejo, pozo, alberca, huertas con cerca, columpio y balancín, mulas amarradas frente al mercado y palomas en la
 // plaza. Se ponen en las casillas libres junto al pueblo (nunca encima de una obra) y se rehacen al cambiar el mapa.
 // Cada cosa deja «puestos» que los pobladores toman (Pobladores pide uno con tomar() y lo suelta al irse).
-import { epocaHistorica, plaza as plazaDe, huertasYPozos, inseguridad } from '../core/index.js';
+import { epocaHistorica, plaza as plazaDe, huertasYPozos, inseguridad, problemaVisible, sitioDe } from '../core/index.js';
 import { hornearMobiliario, ALTO_COLUMPIO } from '../arte/mobiliario.js';
 import { P, EL } from '../arte/iso.js';
 import { TAM_GENTE } from '../arte/gente.js';
@@ -55,7 +55,8 @@ export class Mobiliario {
     // contento; el dominó y el tejo si hay ánimo y calma; el columpio si hay seguridad; las palomas, más con mercados
     // (comen las sobras); la alberca solo con agua del acueducto; huertas y pozos los decide la lógica (dan comida y agua).
     const ins = inseguridad(S), hap = S.hap || 50;
-    const firma = S.map.map(x => (x.b || '') + (x.ob ? 'o' : '')).join(',') + '|' + S.stage + '|' + hist + '|' + Math.floor(hap / 10) + '|' + Math.floor(ins / 10);
+    const plagaPal = problemaVisible(S, 'palomas'), basura = problemaVisible(S, 'basurero') ? sitioDe(S, 'basurero') : -1; // problemas que se ven (problemas.js)
+    const firma = S.map.map(x => (x.b || '') + (x.ob ? 'o' : '')).join(',') + '|' + S.stage + '|' + hist + '|' + Math.floor(hap / 10) + '|' + Math.floor(ins / 10) + '|' + plagaPal + basura;
     if (firma === this.firma) return; this.firma = firma;
     this.quitar();
     if (pz < 0) return;
@@ -68,6 +69,7 @@ export class Mobiliario {
     const casas = S.map.map((x, i) => x.b === 'casa' && !x.ob ? i : -1).filter(i => i >= 0).sort((a, b) => { const [ra, ca] = rc(a), [rb, cb] = rc(b); return Math.hypot(ra - r0, ca - c0) - Math.hypot(rb - r0, cb - c0); });
     const hay = k => S.map.some(x => x.b === k && !x.ob);
     usadas.add(pz);
+    if (basura >= 0 && !S.map[basura].b) { usadas.add(basura); const [r, c] = rc(basura); this.poner('basurero', r + .5, c + .5); } // el basurero al borde del pueblo
     // Huertas (dan comida) y pozos (dan agua mientras no haya acueducto), donde la lógica los cuenta.
     const HP = huertasYPozos(S);
     for (const { i } of HP.pozos) { usadas.add(i); const [r, c] = rc(i); this.poner('pozo', r + .5, c + .5); this.puesto('pozo', r + .5, c + .28, { frente: 1, voltear: false, luego: 'cantaro' }); }
@@ -86,9 +88,9 @@ export class Mobiliario {
       for (const [dr, dc] of [[.42, 0], [0, .42]]) { this.poner(hist >= 3 ? 'bancaNueva' : 'bancaVieja', r + .5 + dr, c + .5 + dc, -.01); this.puesto('banca', r + .5 + dr, c + .5 + dc, { frente: 1, voltear: true }); }
     });
     // Palomas en la plaza (desde la plaza mayor).
-    const nPal = nivel >= 1 ? Math.min(9, 3 + 3 * S.map.filter(x => x.b === 'mercado' && !x.ob).length) : 0;
+    const nPal = plagaPal ? 18 : nivel >= 1 ? Math.min(9, 3 + 3 * S.map.filter(x => x.b === 'mercado' && !x.ob).length) : 0; // con la plaga de palomas, el doble
     for (let k = 0; k < nPal; k++) {
-      const an = k / 8 * Math.PI * 2 + .3, rad = .3 + (k % 3) * .06, r = r0 + .5 + Math.cos(an) * rad, c = c0 + .5 + Math.sin(an) * rad;
+      const an = k / 8 * Math.PI * 2 + .3 + (k >= 8 ? .2 : 0), rad = .3 + (k % 3) * .06 + (k >= 9 ? .14 : 0), r = r0 + .5 + Math.cos(an) * rad, c = c0 + .5 + Math.sin(an) * rad;
       const a = { r, c, casa: { r, c }, img: this.poner('paloma0', r, c, .01), espera: azar(0, 3), vuela: null, ruta: null, f: 0 };
       a.img.setScale(.9 / this.H.escala); this.palomas.push(a);
     }
