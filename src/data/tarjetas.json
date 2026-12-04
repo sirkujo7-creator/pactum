@@ -15,14 +15,16 @@
           "efectos": {
             "alimento": 12,
             "ambiente": -3
-          }
+          },
+          "vista": "smog"
         },
         {
           "texto": "Negarlo",
           "efectos": {
             "animo": -3,
             "ambiente": 1
-          }
+          },
+          "huella": "valla"
         }
       ]
     },
@@ -38,7 +40,8 @@
           "efectos": {
             "confianza": 2,
             "oro": -10
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Abrir el camino igual",
@@ -46,7 +49,8 @@
             "oro": 10,
             "igualdad": -3,
             "confianza": -2
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -86,13 +90,15 @@
           "efectos": {
             "alimento": 12,
             "oro": -8
-          }
+          },
+          "vista": "festival"
         },
         {
           "texto": "No quedar debiendo",
           "efectos": {
             "animo": -1
-          }
+          },
+          "huella": "olla"
         }
       ]
     },
@@ -132,7 +138,8 @@
           "efectos": {
             "oro": -8,
             "habitantes": 2
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Que se arreglen solas",
@@ -204,14 +211,16 @@
           "efectos": {
             "artesanos": 3,
             "oro": -8
-          }
+          },
+          "vista": "festival"
         },
         {
           "texto": "Negarlo",
           "efectos": {
             "artesanos": -4,
             "oro": 8
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -227,7 +236,8 @@
           "efectos": {
             "confianza": 3,
             "elite": -2
-          }
+          },
+          "huella": "mural"
         },
         {
           "texto": "Cerrarle el periódico",
@@ -306,7 +316,8 @@
           "texto": "No intervenir",
           "efectos": {
             "confianza": -3
-          }
+          },
+          "huella": "cruz"
         }
       ]
     },
@@ -347,7 +358,8 @@
           "efectos": {
             "confianza": -3,
             "animo": 2
-          }
+          },
+          "huella": "valla"
         },
         {
           "texto": "Dejarla",
@@ -395,14 +407,16 @@
           "efectos": {
             "alimento": 14,
             "confianza": -2
-          }
+          },
+          "huella": "reten"
         },
         {
           "texto": "Rechazarlo",
           "efectos": {
             "confianza": 1,
             "animo": -2
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -418,7 +432,8 @@
           "efectos": {
             "confianza": 3,
             "oro": -6
-          }
+          },
+          "huella": "reten"
         },
         {
           "texto": "Dejarlo a su suerte",
@@ -489,7 +504,8 @@
           "efectos": {
             "oro": -14,
             "igualdad": 3
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Que se las arregle",
@@ -538,13 +554,15 @@
           "efectos": {
             "oro": 10,
             "ambiente": -2
-          }
+          },
+          "vista": "crowd"
         },
         {
           "texto": "Negarla",
           "efectos": {
             "campesinos": -2
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -594,7 +612,8 @@
           "efectos": {
             "confianza": -2,
             "animo": -2
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -644,7 +663,8 @@
           "texto": "Posponerlo",
           "efectos": {
             "confianza": -3
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -669,7 +689,8 @@
           "efectos": {
             "ambiente": 2,
             "elite": -3
-          }
+          },
+          "huella": "valla"
         }
       ]
     },
@@ -685,7 +706,8 @@
           "efectos": {
             "oro": -14,
             "animo": 3
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Esperar",
@@ -707,13 +729,15 @@
           "efectos": {
             "oro": -10,
             "confianza": 3
-          }
+          },
+          "huella": "reten"
         },
         {
           "texto": "No hay recursos",
           "efectos": {
             "confianza": -4
-          }
+          },
+          "huella": "cruz"
         }
       ]
     },
@@ -730,7 +754,8 @@
             "oro": -12,
             "habitantes": 3,
             "animo": 2
-          }
+          },
+          "vista": "festival"
         },
         {
           "texto": "Ignorarla",
@@ -760,7 +785,8 @@
           "efectos": {
             "alimento": -8,
             "campesinos": -3
-          }
+          },
+          "vista": "drought"
         }
       ]
     },
@@ -776,7 +802,8 @@
           "efectos": {
             "oro": -12,
             "igualdad": 3
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Dejarlo al mercado",
@@ -833,7 +860,8 @@
           "efectos": {
             "confianza": 3,
             "oro": -4
-          }
+          },
+          "huella": "mural"
         }
       ]
     },
@@ -849,14 +877,16 @@
           "efectos": {
             "artesanos": 4,
             "oro": -12
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Negarla",
           "efectos": {
             "artesanos": -4,
             "oro": 6
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -973,7 +1003,8 @@
             "campesinos": 3,
             "elite": -1,
             "animo": 1
-          }
+          },
+          "vista": "crowd"
         },
         {
           "texto": "Dárselo solo a los compradores",
@@ -981,7 +1012,8 @@
             "elite": 3,
             "campesinos": -3,
             "oro": 5
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -1007,7 +1039,8 @@
             "oro": -5,
             "campesinos": 2,
             "animo": -1
-          }
+          },
+          "huella": "placa"
         }
       ]
     },
@@ -1032,7 +1065,8 @@
           "efectos": {
             "oro": 5,
             "igualdad": -3
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -1083,7 +1117,8 @@
             "animo": -2,
             "confianza": -1,
             "oro": 2
-          }
+          },
+          "huella": "cruz"
         }
       ]
     },
@@ -1099,7 +1134,8 @@
           "efectos": {
             "campesinos": 3,
             "confianza": -1
-          }
+          },
+          "huella": "reten"
         },
         {
           "texto": "Entregar a los voluntarios",
@@ -1130,7 +1166,8 @@
           "efectos": {
             "confianza": -3,
             "elite": 2
-          }
+          },
+          "huella": "mural"
         }
       ]
     },
@@ -1156,7 +1193,8 @@
             "oro": 3,
             "animo": -2,
             "confianza": -1
-          }
+          },
+          "huella": "olla"
         }
       ]
     },
@@ -1172,7 +1210,8 @@
           "efectos": {
             "animo": 3,
             "campesinos": -1
-          }
+          },
+          "vista": "crowd"
         },
         {
           "texto": "Que vayan a la escuela",
@@ -1205,7 +1244,8 @@
             "oro": 4,
             "campesinos": -3,
             "confianza": -1
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -1222,7 +1262,8 @@
             "oro": -10,
             "igualdad": 2,
             "habitantes": -1
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Que se quede ayudando",
@@ -1246,7 +1287,8 @@
             "oro": -15,
             "confianza": 2,
             "igualdad": 1
-          }
+          },
+          "huella": "valla"
         },
         {
           "texto": "Priorizar el centro",
@@ -1280,7 +1322,8 @@
           "efectos": {
             "oro": 3,
             "confianza": -2
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -1331,7 +1374,8 @@
           "efectos": {
             "oro": 4,
             "campesinos": -3
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -1374,7 +1418,8 @@
             "oro": -20,
             "artesanos": 3,
             "igualdad": 1
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Esperar a que llegue la empresa",
@@ -1406,7 +1451,8 @@
           "efectos": {
             "oro": 4,
             "campesinos": -3
-          }
+          },
+          "vista": "drought"
         }
       ]
     },
@@ -1431,7 +1477,8 @@
           "efectos": {
             "oro": 5,
             "artesanos": -3
-          }
+          },
+          "huella": "pancarta"
         }
       ]
     },
@@ -1447,7 +1494,8 @@
           "efectos": {
             "oro": 10,
             "confianza": -1
-          }
+          },
+          "huella": "placa"
         },
         {
           "texto": "Exonerarlo para que se quede",

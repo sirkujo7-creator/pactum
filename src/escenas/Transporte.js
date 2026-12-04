@@ -18,14 +18,25 @@ function hornear(tx) {
     g.fillStyle = '#6B4A2B'; g.fillRect(3.4, 3.4, 9.2, 2); g.fillStyle = '#3A3A3E'; for (const x of [4.6, 11.4]) { g.beginPath(); g.arc(x, 3.6, 1, 0, 7); g.fill(); } // cruceta con poleas
     tx.addCanvas('torre', c);
   }
-  // Cabina del cable: vagoneta de tablas colgada de su gancho, con bultos de café.
+  // Cabina del cable: carrito de dos poleas que corre por el cable, brazo de hierro en «C» y vagoneta de hierro con
+  // borde remachado, cargada de bultos de café (como las del cable aéreo Mariquita–Manizales).
   if (!tx.exists('cabina')) {
-    const W = 16, H = 20, c = lienzo(W * E, H * E), g = c.getContext('2d'); g.scale(E, E); g.lineCap = 'round';
-    g.strokeStyle = '#3A3A3E'; g.lineWidth = .7; g.beginPath(); g.moveTo(8, .5); g.lineTo(8, 5.6); g.stroke(); g.fillStyle = '#3A3A3E'; g.beginPath(); g.arc(8, 1.2, 1, 0, 7); g.fill(); // gancho y rueda
-    g.fillStyle = '#9C6B3A'; g.beginPath(); g.moveTo(2.4, 6.4); g.lineTo(11.6, 6.4); g.lineTo(13.6, 8.4); g.lineTo(13.6, 15.4); g.lineTo(4.4, 15.4); g.lineTo(2.4, 13.4); g.closePath(); g.fill(); // caja
-    g.fillStyle = '#7A5230'; g.beginPath(); g.moveTo(11.6, 6.4); g.lineTo(13.6, 8.4); g.lineTo(13.6, 15.4); g.lineTo(11.6, 13.4); g.closePath(); g.fill(); // costado en sombra
-    g.strokeStyle = 'rgba(50,30,15,.6)'; g.lineWidth = .3; for (const y of [8.6, 10.8, 13]) { g.beginPath(); g.moveTo(2.4, y); g.lineTo(11.6, y); g.stroke(); }
-    for (const [x, col] of [[5, '#C9B48A'], [8, '#BFA87C'], [10.6, '#C9B48A']]) { g.fillStyle = col; g.beginPath(); g.ellipse(x, 6.2, 1.6, 1.1, 0, 0, 7); g.fill(); } // bultos de café
+    const W = 16, H = 20, c = lienzo(W * E, H * E), g = c.getContext('2d'); g.scale(E, E); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.fillStyle = '#4A4A50'; g.fillRect(4.6, .9, 6.8, 1.4); g.fillStyle = '#6A6A72'; g.fillRect(4.6, .9, 6.8, .5); // viga del carrito
+    for (const x of [5.6, 10.4]) { g.fillStyle = '#2E2E34'; g.beginPath(); g.arc(x, 1.1, 1.15, 0, 7); g.fill(); g.fillStyle = '#8A8A92'; g.beginPath(); g.arc(x, 1.1, .45, 0, 7); g.fill(); } // poleas sobre el cable
+    g.strokeStyle = '#3A3A40'; g.lineWidth = .85; g.beginPath(); g.moveTo(8, 2.2); g.lineTo(8, 3.2); g.quadraticCurveTo(12.4, 3.6, 12.2, 6.2); g.lineTo(11.4, 7.6); g.stroke(); // brazo en C
+    g.strokeStyle = '#5E5E66'; g.lineWidth = .35; g.beginPath(); g.moveTo(8.2, 3.1); g.quadraticCurveTo(12, 3.5, 11.9, 6); g.stroke();
+    g.strokeStyle = '#3A3A40'; g.lineWidth = .6; g.beginPath(); g.moveTo(4.2, 7.6); g.lineTo(11.8, 7.6); g.stroke(); // barra de donde cuelga
+    for (const x of [4.6, 11.4]) { g.beginPath(); g.moveTo(x, 7.6); g.lineTo(x, 8.6); g.stroke(); }
+    // Bultos asomando (detrás del borde de adelante).
+    for (const [x, y, col] of [[5.6, 8.6, '#C9B48A'], [8.2, 8.2, '#BFA87C'], [10.6, 8.7, '#D2BE94'], [7, 7.9, '#C4AE82']]) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, 1.8, 1.05, -.1, 0, 7); g.fill(); g.strokeStyle = 'rgba(90,70,40,.5)'; g.lineWidth = .25; g.beginPath(); g.moveTo(x - 1, y - .2); g.lineTo(x + 1, y + .1); g.stroke(); }
+    // Vagoneta: cajón de hierro que se angosta hacia abajo, cara de frente con luz y costado en sombra.
+    g.fillStyle = '#5E6A6E'; g.beginPath(); g.moveTo(3.2, 9); g.lineTo(12.4, 9); g.lineTo(11.2, 15.8); g.lineTo(4.6, 15.8); g.closePath(); g.fill();
+    g.fillStyle = '#46505A'; g.beginPath(); g.moveTo(12.4, 9); g.lineTo(13.8, 10.2); g.lineTo(12.6, 16.6); g.lineTo(11.2, 15.8); g.closePath(); g.fill();
+    const lz = g.createLinearGradient(3, 9, 11, 16); lz.addColorStop(0, 'rgba(255,255,255,.22)'); lz.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = lz; g.beginPath(); g.moveTo(3.2, 9); g.lineTo(12.4, 9); g.lineTo(11.2, 15.8); g.lineTo(4.6, 15.8); g.closePath(); g.fill();
+    g.strokeStyle = '#3A4248'; g.lineWidth = .7; g.beginPath(); g.moveTo(3, 9); g.lineTo(12.6, 9); g.lineTo(14, 10.2); g.stroke(); // borde reforzado
+    g.fillStyle = '#2E3438'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(3.8 + k * 1.6, 9.7, .22, 0, 7); g.fill(); } // remaches
+    g.strokeStyle = 'rgba(140,80,40,.45)'; g.lineWidth = .35; for (const [x, y] of [[5, 12], [9.6, 13.4], [7, 15]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + .4, y + 1.2); g.stroke(); } // óxido que chorrea
     tx.addCanvas('cabina', c);
   }
 }

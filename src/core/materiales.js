@@ -71,7 +71,7 @@ export function produccionMat(S, fT = 1) {
   const P = {}; if (!materialesActivos(S)) return P;
   for (const [i, x] of S.map.entries()) {
     if (!x.b || x.ob) continue;
-    const q = x.b === 'mina' ? minaDe(S, i).produce : C.MAT.produccion[x.b]; if (!q) continue;
+    const q = x.b === 'mina' ? minaDe(S, i).produce : x.b === 'aserradero' && x.pm !== undefined && C.MAT.tala ? { madera: x.pm } : C.MAT.produccion[x.b]; if (!q) continue; // el aserradero da lo que cortó (tala.js)
     for (const [m, n] of Object.entries(q)) P[m] = (P[m] || 0) + n * fT;
   }
   return P;
