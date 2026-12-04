@@ -1,5 +1,5 @@
 {
-  "leccion": "Lo que se ve en un pueblo habla de cómo se gobierna: las palomas comen lo que sobra del mercado, los gallinazos llegan donde hay basura y los perros sin dueño se multiplican donde hay pobreza. Resolver un problema siempre cuesta algo; dejarlo también.",
+  "leccion": "Lo que se ve en un pueblo habla de cómo se gobierna: las palomas comen lo que sobra del mercado, los gallinazos llegan donde hay basura, los perros sin dueño se multiplican donde hay pobreza, las ventas en la calle crecen donde falta empleo, el humo de las fábricas cae sobre las casas cercanas y las ratas aparecen donde se guarda mal la comida. Resolver un problema siempre cuesta algo; dejarlo también.",
   "problemas": {
     "palomas": {
       "icono": "🕊️",
@@ -131,6 +131,161 @@
             "anios": 3,
             "id": "rabia",
             "probabilidad": 0.45
+          }
+        }
+      ]
+    },
+    "ventas": {
+      "icono": "🧺",
+      "umbral": 3,
+      "condicion": {
+        "habitantes": 60,
+        "desempleo": 0.12
+      },
+      "aparece": "🧺 La plaza se llena de ventas en la calle: quien no encuentra trabajo vende fruta, dulces o minutos.",
+      "titulo": "Las ventas en la calle",
+      "texto": "Alrededor de la plaza hay puestos en el suelo, sombrillas y carritos. Son vecinos sin empleo que se rebuscan el día. Los comerciantes del mercado se quejan de que no pagan impuestos y de que tapan el paso; los compradores dicen que allá todo es más barato.",
+      "opciones": [
+        {
+          "texto": "Darles un lugar: una galería para los vendedores",
+          "efectos": {
+            "oro": -30,
+            "artesanos": 2,
+            "confianza": 1
+          },
+          "porque": "Cuesta, pero los vendedores pasan a ser comerciantes con puesto: pagan una cuota pequeña y la plaza queda libre. Se ataca la causa: la falta de un lugar para trabajar.",
+          "dura": 20
+        },
+        {
+          "texto": "Desalojarlos con la policía",
+          "efectos": {
+            "oro": -4,
+            "animo": -3,
+            "confianza": -2,
+            "elite": 2
+          },
+          "porque": "La plaza queda limpia en un día, pero las familias que vivían de esas ventas se quedan sin nada. El comercio formal lo agradece.",
+          "dura": 10
+        },
+        {
+          "texto": "Dejarlos: también es trabajo",
+          "efectos": {
+            "animo": 1,
+            "campesinos": 1
+          },
+          "porque": "No cuesta nada hoy y la gente se gana la vida. Pero la plaza se va llenando, y donde no hay reglas el más fuerte las pone.",
+          "dura": 12,
+          "sigue": true,
+          "despues": {
+            "anios": 5,
+            "id": "ventas_rina",
+            "probabilidad": 0.5
+          }
+        }
+      ]
+    },
+    "humo": {
+      "icono": "🏭",
+      "umbral": 2,
+      "condicion": {
+        "talleres": 2,
+        "casasCercaTaller": 3
+      },
+      "aparece": "🏭 El humo de las fábricas cae sobre las casas vecinas: la ropa tendida se ensucia y los niños tosen.",
+      "titulo": "El humo sobre las casas",
+      "texto": "Las chimeneas de las fábricas quedaron en medio de las casas. Cuando no hay viento, el humo baja sobre los patios. Las madres llevan a los niños con tos al médico; los dueños de las fábricas dicen que sin humo no hay trabajo.",
+      "opciones": [
+        {
+          "texto": "Chimeneas altas y filtros",
+          "efectos": {
+            "oro": -34,
+            "ambiente": 3,
+            "confianza": 1
+          },
+          "porque": "Es caro, pero el humo sube más alto y sale más limpio. Las fábricas siguen trabajando y los vecinos respiran mejor.",
+          "dura": 24
+        },
+        {
+          "texto": "Que las fábricas paguen una multa por el daño",
+          "efectos": {
+            "oro": 8,
+            "artesanos": -2,
+            "ambiente": 1
+          },
+          "porque": "El que contamina paga: así lo propone la economía ambiental. Pero las fábricas lo cobran en salarios y el humo no se va del todo.",
+          "dura": 14
+        },
+        {
+          "texto": "Dejarlo: es el precio del progreso",
+          "efectos": {
+            "artesanos": 1
+          },
+          "porque": "No cuesta nada hoy y las fábricas no se quejan. Pero el aire sucio enferma despacio, y el costo llega a la salud años después.",
+          "dura": 12,
+          "sigue": true,
+          "despues": {
+            "anios": 6,
+            "id": "humo_tos",
+            "probabilidad": 0.6
+          }
+        }
+      ]
+    },
+    "ratas": {
+      "icono": "🐀",
+      "umbral": 3,
+      "condicion": {
+        "mercados": 1,
+        "habitantes": 70,
+        "ambienteBajo": 55
+      },
+      "aparece": "🐀 Hay ratas en el mercado: de noche corren entre los bultos de grano.",
+      "titulo": "Las ratas del mercado",
+      "texto": "Las vendedoras encuentran los costales roídos y los bultos de maíz con agujeros. De noche las ratas corren entre los puestos y por las cunetas. El médico recuerda que traen enfermedades.",
+      "opciones": [
+        {
+          "texto": "Bodegas de cemento y aseo cada día",
+          "efectos": {
+            "oro": -26,
+            "confianza": 1,
+            "alimento": 4
+          },
+          "porque": "Cuesta, pero el grano queda guardado donde no entran y la comida deja de perderse. Se ataca la causa: dónde y cómo se guarda.",
+          "dura": 24
+        },
+        {
+          "texto": "Regalar gatos a las vendedoras",
+          "efectos": {
+            "oro": -3,
+            "animo": 1
+          },
+          "porque": "Barato y querido por la gente. Los gatos espantan muchas ratas, pero no todas, y el grano sigue mal guardado.",
+          "dura": 10
+        },
+        {
+          "texto": "Poner veneno",
+          "efectos": {
+            "oro": -8,
+            "ambiente": -2
+          },
+          "porque": "Las ratas mueren rápido, pero el veneno también mata perros, gatos y gallinazos, y llega al agua.",
+          "dura": 14,
+          "despues": {
+            "anios": 3,
+            "id": "ratas_veneno",
+            "probabilidad": 0.4
+          }
+        },
+        {
+          "texto": "Dejarlas",
+          "efectos": {},
+          "porque": "No cuesta nada hoy. Pero las ratas comen parte del grano y llevan enfermedades a la gente.",
+          "dura": 10,
+          "sigue": true,
+          "despues": {
+            "anios": 4,
+            "id": "ratas_leptospira",
+            "probabilidad": 0.6
           }
         }
       ]

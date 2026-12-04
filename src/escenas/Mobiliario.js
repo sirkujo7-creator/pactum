@@ -16,7 +16,7 @@ const DIR_R = [-.894, .447]; // hacia dónde queda +r en la pantalla
 
 export class Mobiliario {
   constructor(scene) {
-    this.scene = scene; this.cosas = []; this.puntos = []; this.palomas = []; this.columpios = []; this.balancines = []; this.tejos = []; this.firma = '';
+    this.scene = scene; this.cosas = []; this.puntos = []; this.palomas = []; this.ratas = []; this.columpios = []; this.balancines = []; this.tejos = []; this.firma = '';
     this.H = hornearMobiliario();
     if (!scene.textures.exists('mobiliario')) { const t = scene.textures.addCanvas('mobiliario', this.H.canvas); for (const [k, m] of Object.entries(this.H.marcos)) t.add(k, 0, m.x, m.y, m.w, m.h); }
     this.cadenas = scene.add.graphics();
@@ -45,6 +45,7 @@ export class Mobiliario {
     (this.ocultas || []).forEach(im => { if (im.scene) im.setVisible(true); }); this.ocultas = [];
     this.cosas.forEach(o => o.destroy()); this.cosas = []; this.puntos = []; this.vendedores = [];
     this.palomas.forEach(a => a.img.destroy()); this.palomas = [];
+    this.ratas.forEach(a => a.img.destroy()); this.ratas = [];
     for (const s of this.columpios) s.ninos.forEach(n => n && n.img.destroy()); this.columpios = [];
     for (const b of this.balancines) { b.tabla.destroy(); b.ninos.forEach(n => n && n.img.destroy()); } this.balancines = [];
     for (const t of this.tejos) t.disco.destroy(); this.tejos = [];
@@ -56,7 +57,8 @@ export class Mobiliario {
     // (comen las sobras); la alberca solo con agua del acueducto; huertas y pozos los decide la lógica (dan comida y agua).
     const ins = inseguridad(S), hap = S.hap || 50;
     const plagaPal = problemaVisible(S, 'palomas'), basura = problemaVisible(S, 'basurero') ? sitioDe(S, 'basurero') : -1; // problemas que se ven (problemas.js)
-    const firma = S.map.map(x => (x.b || '') + (x.ob ? 'o' : '')).join(',') + '|' + S.stage + '|' + hist + '|' + Math.floor(hap / 10) + '|' + Math.floor(ins / 10) + '|' + plagaPal + basura;
+    const ventas = problemaVisible(S, 'ventas'), humo = problemaVisible(S, 'humo') ? sitioDe(S, 'humo') : -1, ratas = problemaVisible(S, 'ratas') ? sitioDe(S, 'ratas') : -1;
+    const firma = S.map.map(x => (x.b || '') + (x.ob ? 'o' : '')).join(',') + '|' + S.stage + '|' + hist + '|' + Math.floor(hap / 10) + '|' + Math.floor(ins / 10) + '|' + plagaPal + basura + '|' + ventas + humo + '|' + ratas;
     if (firma === this.firma) return; this.firma = firma;
     this.quitar();
     if (pz < 0) return;
@@ -93,6 +95,31 @@ export class Mobiliario {
       const an = k / 8 * Math.PI * 2 + .3 + (k >= 8 ? .2 : 0), rad = .3 + (k % 3) * .06 + (k >= 9 ? .14 : 0), r = r0 + .5 + Math.cos(an) * rad, c = c0 + .5 + Math.sin(an) * rad;
       const a = { r, c, casa: { r, c }, img: this.poner('paloma0', r, c, .01), espera: azar(0, 3), vuela: null, ruta: null, f: 0 };
       a.img.setScale(.9 / this.H.escala); this.palomas.push(a);
+    }
+    // Humo de las fábricas que cae sobre las casas vecinas: penacho gris que baja y se arrastra con el viento.
+    if (humo >= 0 && S.map[humo] && S.map[humo].b === 'taller' && !reducirMovimiento()) {
+      const [r, c] = rc(humo), T = this.scene.T, q = P(r + .4, c + .5, T.hf(r + .4, c + .5) + 26 / EL);
+      // El humo se va hacia las casas vecinas (por eso es problema): rumbo al centro de las casas a dos casillas.
+      const cerc = casas.filter(i => { const [a, b] = rc(i); return Math.abs(a - r) <= 2 && Math.abs(b - c) <= 2; });
+      let dx = 1, dy = 0;
+      if (cerc.length) { const m = cerc.reduce((s, i) => { const [a, b] = rc(i); return [s[0] + a / cerc.length, s[1] + b / cerc.length]; }, [0, 0]), z = P(m[0] + .5, m[1] + .5, T.hf(m[0] + .5, m[1] + .5) + 14 / EL); dx = z[0] - q[0]; dy = z[1] - q[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; }
+      const v = 12;
+      this.cosas.push(this.scene.add.particles(q[0], q[1], 'edificios', { frame: 'humo', lifespan: 10000, speedX: { min: dx * v - 2, max: dx * v + 2 }, speedY: { min: dy * v - 2.5, max: dy * v + 1 }, scale: { start: .7, end: 3.2 }, alpha: { start: .4, end: 0 }, tint: [0x5A5650, 0x6E6A62, 0x7A766C], frequency: 250 }).setDepth(40000 - 3));
+    }
+    // Ratas en el mercado: corren a ratos entre los puestos.
+    if (ratas >= 0 && S.map[ratas] && S.map[ratas].b === 'mercado') {
+      const [r, c] = rc(ratas);
+      for (let k = 0; k < 6; k++) { const casa = { r: r + .5 + azar(-.42, .42), c: c + .5 + azar(-.42, .42) }; this.ratas.push({ r: casa.r, c: casa.c, casa: { r: r + .5, c: c + .5 }, img: this.poner('rata0', casa.r, casa.c, .01), espera: azar(0, 4), ruta: null }); }
+    }
+    // Ventas en la calle alrededor de la plaza (gente sin empleo que se rebusca el día), con su vendedor.
+    if (ventas) {
+      for (let k = 0; k < 3; k++) {
+        const iV = libreCerca(pz, 2); if (iV === undefined) break;
+        usadas.add(iV); const [r, c] = rc(iV), vr = r + .45, vc = c + .5;
+        this.poner(hist >= 3 ? 'ventaCalle1' : 'ventaCalle0', vr, vc);
+        this.atiende(hist >= 3 ? 'artesano' : 'campesino', (iV + k) % 3, vr - .16, vc - .2, false);
+        this.puesto('comprar', vr + .26, vc - .04, { frente: 0, voltear: false, luego: 'bolsa' });
+      }
     }
     if (casas.length < 3) return ocultarPlantas();
 
@@ -186,7 +213,7 @@ export class Mobiliario {
 
   // ---------- Cada cuadro ----------
   update(dt) {
-    if (!this.cosas.length && !this.palomas.length) return;
+    if (!this.cosas.length && !this.palomas.length && !this.ratas.length) return;
     const quieto = reducirMovimiento(); this.t += dt;
     const T = this.scene.T, pob = this.scene.pob, A = pob && pob.A;
     // Vendedores: atienden con calma (ofrecen y vuelven a esperar).
@@ -223,6 +250,15 @@ export class Mobiliario {
         tj.disco.setVisible(u < 1).setPosition(p[0], p[1]).setDepth(r + c + .05);
         if (u >= 1) { tj.vuelo = null; tj.disco.setVisible(false); }
       }
+    }
+    // Ratas: se quedan quietas un rato y corren rápido a otro punto del mercado.
+    for (const a of this.ratas) {
+      if (quieto) continue;
+      if (a.ruta) {
+        const dr = a.ruta.r - a.r, dc = a.ruta.c - a.c, d = Math.hypot(dr, dc);
+        if (d < .01) { a.ruta = null; a.img.setFrame('rata0'); } else { const v = Math.min(d, .55 * dt); a.r += dr / d * v; a.c += dc / d * v; a.img.setFlipX(dc - dr < 0); a.paso = (a.paso || 0) + dt * 16; a.img.setFrame(Math.floor(a.paso) % 2 ? 'rata1' : 'rata0'); }
+      } else if ((a.espera -= dt) <= 0) { a.ruta = { r: a.casa.r + azar(-.45, .45), c: a.casa.c + azar(-.45, .45) }; a.espera = azar(2, 7); }
+      const p = P(a.r, a.c, T.hf(a.r, a.c)); a.img.setPosition(p[0], p[1]).setDepth(a.r + a.c + .01);
     }
     // Palomas: picotean, caminan unos pasos y vuelan cuando alguien pasa cerca; vuelven a los pies de quien les echa
     // migas desde una banca.

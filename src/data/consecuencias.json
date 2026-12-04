@@ -712,5 +712,47 @@
       "confianza": -3
     },
     "porque": "Una vacuna barata a tiempo evita una tragedia."
+  },
+  "ventas_rina": {
+    "icono": "🧺",
+    "titulo": "Riña por un puesto en la plaza",
+    "texto": "Dos vendedores se pelean por el mismo pedazo de andén; llegan los «dueños» de la esquina a cobrar por dejar vender. La plaza ya tiene ley, pero no es la del gobierno.",
+    "efectos": {
+      "confianza": -3,
+      "animo": -2
+    },
+    "porque": "Donde el Estado no pone reglas, alguien más las pone y las cobra."
+  },
+  "humo_tos": {
+    "icono": "🏭",
+    "titulo": "Los niños del barrio de las fábricas",
+    "texto": "El médico cuenta los casos: los niños que viven junto a las chimeneas tienen el doble de tos y de asma. Las familias que pueden, se mudan.",
+    "efectos": {
+      "habitantes": -3,
+      "animo": -3,
+      "campesinos": -1
+    },
+    "porque": "La contaminación es un costo que no paga quien la produce: lo pagan los vecinos con su salud (economistas lo llaman «externalidad»)."
+  },
+  "ratas_veneno": {
+    "icono": "☠️",
+    "titulo": "El veneno en la quebrada",
+    "texto": "Aparecen perros y gallinazos muertos junto a la quebrada; el agua huele raro. El veneno de las ratas llegó más lejos de lo que se pensaba.",
+    "efectos": {
+      "ambiente": -3,
+      "animo": -1
+    },
+    "porque": "Un remedio que mata sin escoger daña todo lo que toca."
+  },
+  "ratas_leptospira": {
+    "icono": "🐀",
+    "titulo": "Fiebre en el mercado",
+    "texto": "Varios cargueros del mercado caen con fiebre alta y dolor de cuerpo. El médico lo llama leptospirosis: la trae el orín de las ratas en los charcos.",
+    "efectos": {
+      "habitantes": -2,
+      "animo": -2,
+      "alimento": -4
+    },
+    "porque": "Las enfermedades que pasan de los animales a la gente nacen donde se juntan basura, agua estancada y comida mal guardada."
   }
 }

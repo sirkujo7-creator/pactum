@@ -685,7 +685,7 @@ export class Mapa extends Phaser.Scene {
     if (this.cicatrices) this.cicatrices.revisar();
     if (this.oficios) this.oficios.actualizar();
     if (this.mob) this.mob.actualizar();
-    { const f = ['palomas', 'basurero', 'perros'].map(k => problemaVisible(this.S, k) ? 1 : 0).join('') + sitioDe(this.S, 'basurero'); if (f !== this.firmaProb) { if (this.firmaProb !== undefined && this.vida) this.vida.poner(); this.firmaProb = f; } } // problemas que aparecen o se van: gallinazos y perros
+    { const f = ['palomas', 'basurero', 'perros', 'ventas', 'humo', 'ratas'].map(k => problemaVisible(this.S, k) ? 1 : 0).join('') + sitioDe(this.S, 'basurero'); if (f !== this.firmaProb) { if (this.firmaProb !== undefined && this.vida) this.vida.poner(); this.firmaProb = f; } } // problemas que aparecen o se van: gallinazos y perros
     this.dibujarCobertura();
     const d = sequedad(this.S);
     // Fase 10: si los pisos térmicos subieron lo suficiente, se repinta el terreno (y el Nevado si perdió hielo).
