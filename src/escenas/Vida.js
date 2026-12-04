@@ -5,7 +5,7 @@
 // Con "reducir movimiento" los animales quedan quietos y no pasan pájaros.
 import { P } from '../arte/iso.js';
 import { reducirMovimiento } from './pantalla.js';
-import { lutoVisible } from '../core/index.js';
+import { lutoVisible, problemaVisible, sitioDe, plaza as plazaDe } from '../core/index.js';
 
 // Cuánto se mece cada planta (en grados): poco, para que se vea viva sin que la sombra se mueva.
 const VAIVEN = { arbol: .5, saman: .3, ceiba: .3, guayacan: .5, ocobo: .5, cambulo: .5, yarumo: .6, mango: .4, arbolNiebla: .4, palma: .8, guadua: 1.1, platano: .9, arbusto: .4 };
@@ -106,10 +106,18 @@ export class Vida {
     // Gallinazos: planean en círculos altos sobre el pueblo cuando ya hay unas cuantas casas.
     // Lo que se ve informa: sobre el cementerio cuando hay luto, o sobre el pueblo cuando el ambiente está sucio.
     const cem = S.map.findIndex(x => x.b === 'cementerio' && !x.ob), sucio = (S.env ?? 60) < 35, luto = cem >= 0 && lutoVisible(S);
-    const centroChulo = luto ? cem : sucio && casas.length ? casas[0] : -1;
-    if (centroChulo >= 0) for (let j = 0; j < 2; j++) {
-      const i = centroChulo, a = { k: 'chulo', cr: Math.floor(i / N) + .5, cc: i % N + .5, ang: j * 3, radio: 1.2 + j * .6, fase: j * 3, r: 0, c: 0 };
+    const basura = problemaVisible(S, 'basurero') ? sitioDe(S, 'basurero') : -1; // el basurero atrae gallinazos (problemas.js)
+    const centroChulo = luto ? cem : basura >= 0 ? basura : sucio && casas.length ? casas[0] : -1;
+    if (centroChulo >= 0) for (let j = 0; j < (basura >= 0 && !luto ? 4 : 2); j++) {
+      const i = centroChulo, a = { k: 'chulo', cr: Math.floor(i / N) + .5, cc: i % N + .5, ang: j * 3, radio: (basura >= 0 && !luto ? .6 : 1.2) + j * .5, fase: j * 3, r: 0, c: 0 };
       a.img = this.figura('chuloV0', a.cr, a.cc, .9); this.animales.push(a);
+    }
+    // Perros sin dueño (problemas.js): una jauría flaca que ronda la plaza mientras haya muchos ranchos.
+    const pz = plazaDe(S);
+    if (problemaVisible(S, 'perros') && pz >= 0) for (let j = 0; j < 4; j++) {
+      const r = Math.floor(pz / N) + .5 + Math.cos(j * 1.7) * .9, c = pz % N + .5 + Math.sin(j * 1.7) * .9;
+      const a = { k: 'perro', casa: { r, c }, r, c, s: .92, espera: azar(0, 3), fase: j * 3, calle: true };
+      a.img = this.figura('perro0', r, c, .92).setTint(j % 2 ? 0xC9B89A : 0xE0D2B8); this.animales.push(a);
     }
     // Loros: parejas entre las palmas de cera.
     this.palmas = this.scene.plantasMundo.filter(o => o.k === 'palma' && !S.map[o.i].b && !S.map[o.i].q && !S.map[o.i].dr && !(T.tiles[o.i].b === 'niebla' && S.map[o.i].t !== 'bosque'));

@@ -2142,7 +2142,12 @@
         "filosofia": "deon",
         "porque": "Los derechos de los pueblos originarios no prescriben: el resguardo es anterior a todos.",
         "aQuien": "El cabildo recupera su territorio; algunos colonos deben moverse y se quejan.",
-        "huella": "acta"
+        "huella": "acta",
+        "despues": {
+          "anios": 14,
+          "id": "resguardo_bosque",
+          "probabilidad": 0.8
+        }
       },
       {
         "texto": "Negociar un acuerdo entre colonos y cabildo",
@@ -2173,7 +2178,12 @@
         },
         "filosofia": "real",
         "porque": "Evitar el conflicto hoy no lo resuelve: solo lo aplaza.",
-        "aQuien": "Los colonos se quedan; el cabildo guarda el reclamo para otro gobierno."
+        "aQuien": "Los colonos se quedan; el cabildo guarda el reclamo para otro gobierno.",
+        "despues": {
+          "anios": 10,
+          "id": "pleito_pijao",
+          "probabilidad": 0.7
+        }
       }
     ]
   },
@@ -2212,7 +2222,12 @@
         "filosofia": "contr",
         "porque": "La educación pública y laica fue una bandera del liberalismo radical en Colombia (1863).",
         "aQuien": "El tesoro paga la escuela y nadie paga diezmo; a los conservadores y a la élite no les gusta.",
-        "huella": "escuelita"
+        "huella": "escuelita",
+        "despues": {
+          "anios": 15,
+          "id": "maestra_vuelve",
+          "probabilidad": 0.8
+        }
       },
       {
         "texto": "Rechazar la oferta",
@@ -2221,7 +2236,12 @@
         },
         "filosofia": "real",
         "porque": "Sin parroquia ni escuela el pueblo ahorra, pero se queda sin servicios.",
-        "aQuien": "No se paga diezmo, pero tampoco hay escuela por ahora."
+        "aQuien": "No se paga diezmo, pero tampoco hay escuela por ahora.",
+        "despues": {
+          "anios": 12,
+          "id": "sin_letras",
+          "probabilidad": 0.7
+        }
       }
     ],
     "hito": {
@@ -2283,7 +2303,12 @@
         "filosofia": "virt",
         "porque": "Usar la naturaleza con medida permite que dure para los que vienen.",
         "aQuien": "Entra menos dinero, pero el bosque se recupera y la bonanza dura más.",
-        "huella": "vivero"
+        "huella": "vivero",
+        "despues": {
+          "anios": 12,
+          "id": "quina_resiembra",
+          "probabilidad": 0.8
+        }
       },
       {
         "texto": "Prohibirla",
@@ -2469,7 +2494,12 @@
         "filosofia": "real",
         "porque": "El orden económico se mantiene, pero la injusticia sigue.",
         "aQuien": "Las escogedoras siguen igual; la élite agradece que no te metas.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despues": {
+          "anios": 6,
+          "id": "escogedoras_cansadas",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Abrir una guardería para sus hijos",
@@ -2482,7 +2512,12 @@
         "filosofia": "util",
         "porque": "Una solución práctica que mejora la vida de muchas familias.",
         "aQuien": "Sin cambiar la jornada, las madres trabajan más tranquilas y los niños están cuidados.",
-        "huella": "olla"
+        "huella": "olla",
+        "despues": {
+          "anios": 16,
+          "id": "escogedoras_hijas",
+          "probabilidad": 0.8
+        }
       }
     ]
   },
@@ -2564,7 +2599,12 @@
         "filosofia": "virt",
         "porque": "La música educa el carácter, decía Aristóteles.",
         "aQuien": "La plaza se llena de música los domingos y los jóvenes aprenden un oficio.",
-        "huella": "mural"
+        "huella": "mural",
+        "despues": {
+          "anios": 15,
+          "id": "banda_premio",
+          "probabilidad": 0.75
+        }
       },
       {
         "texto": "Que la financien los ricos",
@@ -2721,7 +2761,12 @@
         "filosofia": "contr",
         "porque": "Primero los más vulnerables: la justicia empieza por proteger la vida.",
         "aQuien": "Las familias se quedan en sus tierras con protección; cuesta oro y paciencia.",
-        "huella": "olla"
+        "huella": "olla",
+        "despues": {
+          "anios": 10,
+          "id": "familias_testigos",
+          "probabilidad": 0.7
+        }
       }
     ],
     "hito": {
@@ -2776,7 +2821,12 @@
         "filosofia": "real",
         "porque": "El Estado no negocia con quien lo desafía, aunque cueste.",
         "aQuien": "Hay operativos durante meses; los campesinos quedan en medio del fuego.",
-        "huella": "reten"
+        "huella": "reten",
+        "despues": {
+          "anios": 7,
+          "id": "venganza_bandolero",
+          "probabilidad": 0.55
+        }
       },
       {
         "texto": "Escuchar a la comunidad antes de decidir",
@@ -2929,7 +2979,12 @@
         "filosofia": "contr",
         "porque": "Que nadie tenga que irse para tener oportunidades.",
         "aQuien": "El campo se vuelve atractivo para algunos jóvenes; cuesta oro y años.",
-        "huella": "escuelita"
+        "huella": "escuelita",
+        "despues": {
+          "anios": 15,
+          "id": "medico_vuelve",
+          "probabilidad": 0.8
+        }
       },
       {
         "texto": "Preparar la ciudad para recibirlos",
@@ -2953,7 +3008,12 @@
         },
         "filosofia": "real",
         "porque": "Sin política no hay costo, pero el campo pierde manos.",
-        "aQuien": "Los jóvenes se van; la cosecha baja porque faltan brazos."
+        "aQuien": "Los jóvenes se van; la cosecha baja porque faltan brazos.",
+        "despues": {
+          "anios": 8,
+          "id": "barrios_ladera",
+          "probabilidad": 0.7
+        }
       }
     ],
     "hito": {
@@ -3000,7 +3060,12 @@
         "filosofia": "real",
         "porque": "El riego llega sin gastar, pero beneficia sobre todo a quien paga.",
         "aQuien": "El agua llega primero a las grandes fincas; los pequeños esperan turno.",
-        "huella": "reservorio"
+        "huella": "reservorio",
+        "despues": {
+          "anios": 12,
+          "id": "arroceros_duenos",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Riego solo si se cuida el río",
@@ -3012,7 +3077,12 @@
         "filosofia": "virt",
         "porque": "Usar el agua con medida para que alcance a los de río abajo.",
         "aQuien": "Menos arroz que con el riego total, pero el río sigue vivo.",
-        "huella": "vivero"
+        "huella": "vivero",
+        "despues": {
+          "anios": 12,
+          "id": "rio_sano",
+          "probabilidad": 0.8
+        }
       }
     ]
   },
@@ -3112,7 +3182,12 @@
         "filosofia": "real",
         "porque": "La inversión manda: sin dueño no hay fábrica.",
         "aQuien": "La fábrica sigue y la élite te respalda; los obreros se sienten traicionados.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despues": {
+          "anios": 6,
+          "id": "huelga_grande",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Mesa de diálogo con ambos",
@@ -3311,7 +3386,12 @@
         "filosofia": "real",
         "porque": "Evitar el conflicto con los poderosos tiene un precio moral.",
         "aQuien": "Los reclamantes siguen esperando; crece la desconfianza.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despues": {
+          "anios": 8,
+          "id": "restitucion_tarde",
+          "probabilidad": 0.7
+        }
       }
     ],
     "hito": {
@@ -3483,6 +3563,11 @@
             "campesinos": -4,
             "confianza": -3
           }
+        },
+        "despues": {
+          "anios": 10,
+          "id": "cacao_exporta",
+          "probabilidad": 0.7
         }
       },
       {
@@ -3495,7 +3580,12 @@
         "filosofia": "real",
         "porque": "La ley se cumple ya, aunque la gente pierda su sustento.",
         "aQuien": "Se arrancan los cultivos; las familias quedan sin ingresos y con rabia.",
-        "huella": "reten"
+        "huella": "reten",
+        "despues": {
+          "anios": 5,
+          "id": "resiembra_coca",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "No intervenir",
@@ -3562,7 +3652,12 @@
         "filosofia": "virt",
         "porque": "Enseñar a dudar con razones protege a todos a largo plazo.",
         "aQuien": "Los jóvenes aprenden a verificar; el efecto se nota con los años.",
-        "huella": "mural"
+        "huella": "mural",
+        "despues": {
+          "anios": 10,
+          "id": "jovenes_criticos",
+          "probabilidad": 0.75
+        }
       }
     ]
   },
@@ -3657,7 +3752,12 @@
         "filosofia": "contr",
         "porque": "La conexión es hoy una oportunidad básica: no puede ser solo para la ciudad.",
         "aQuien": "Algunos jóvenes se quedan en el campo trabajando en línea.",
-        "huella": "mural"
+        "huella": "mural",
+        "despues": {
+          "anios": 8,
+          "id": "vereda_digital",
+          "probabilidad": 0.75
+        }
       },
       {
         "texto": "Solo al centro urbano",
@@ -3669,7 +3769,12 @@
         "filosofia": "util",
         "porque": "Donde vive más gente, más beneficio por cada peso.",
         "aQuien": "La ciudad se conecta; el campo queda atrás.",
-        "huella": "internet"
+        "huella": "internet",
+        "despues": {
+          "anios": 8,
+          "id": "brecha_digital",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Que lo hagan las empresas",
@@ -3760,7 +3865,12 @@
         "filosofia": "deon",
         "porque": "La hospitalidad con quien huye es un deber de humanidad.",
         "aQuien": "Las familias se integran y trabajan; algunos artesanos temen la competencia.",
-        "huella": "olla"
+        "huella": "olla",
+        "despues": {
+          "anios": 9,
+          "id": "migrantes_negocios",
+          "probabilidad": 0.75
+        }
       },
       {
         "texto": "Recibirlas solo de paso",
@@ -3783,7 +3893,12 @@
         "filosofia": "real",
         "porque": "Proteger lo propio primero, aunque otros sufran.",
         "aQuien": "Las familias quedan en la carretera; la imagen del pueblo se daña.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despues": {
+          "anios": 4,
+          "id": "trocha",
+          "probabilidad": 0.6
+        }
       }
     ]
   },
@@ -3972,7 +4087,12 @@
         "filosofia": "real",
         "porque": "La ganadería mueve la economía regional.",
         "aQuien": "Llega el dinero ganadero; las laderas quedan peladas y más expuestas a derrumbes.",
-        "huella": "arriendo"
+        "huella": "arriendo",
+        "despues": {
+          "anios": 8,
+          "id": "ladera_derrumbe",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Promover la ganadería silvopastoril",
@@ -4083,7 +4203,12 @@
         "filosofia": "virt",
         "porque": "Si la escuela alimenta, la familia no pierde nada al mandar al niño a estudiar.",
         "aQuien": "El tesoro paga los almuerzos; las familias y los niños ganan.",
-        "huella": "mural"
+        "huella": "mural",
+        "despues": {
+          "anios": 12,
+          "id": "tecnicos",
+          "probabilidad": 0.8
+        }
       },
       {
         "texto": "Dejarlo así: es costumbre",
@@ -4094,7 +4219,12 @@
         },
         "filosofia": "util",
         "porque": "Hoy las familias necesitan ese ingreso y la fábrica produce más barato.",
-        "aQuien": "La fábrica gana; los niños crecen sin estudiar."
+        "aQuien": "La fábrica gana; los niños crecen sin estudiar.",
+        "despues": {
+          "anios": 12,
+          "id": "ninos_sin_letras",
+          "probabilidad": 0.7
+        }
       }
     ]
   },
@@ -4323,7 +4453,12 @@
         "filosofia": "virt",
         "porque": "Una lengua guarda una forma de ver el mundo: enseñarla es cuidar ese saber.",
         "aQuien": "El tesoro paga maestros; los niños pijao aprenden su lengua y el español.",
-        "huella": "escuelita"
+        "huella": "escuelita",
+        "despues": {
+          "anios": 15,
+          "id": "lengua_viva",
+          "probabilidad": 0.75
+        }
       },
       {
         "texto": "Un museo y un diccionario",
@@ -5014,7 +5149,12 @@
         },
         "filosofia": "deon",
         "porque": "Cada institución debe hacer su trabajo.",
-        "aQuien": "El instituto avanza lento y nadie lo vigila."
+        "aQuien": "El instituto avanza lento y nadie lo vigila.",
+        "despues": {
+          "anios": 12,
+          "id": "tierra_concentrada",
+          "probabilidad": 0.6
+        }
       }
     ],
     "hito": {

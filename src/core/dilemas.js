@@ -12,6 +12,7 @@ import { reaccionar, reaccionarMovimiento } from './figuras.js';
 import { marcaDeOpcion, dejarMarca } from './marcas.js';
 import { resolverMision } from './misiones.js';
 import { sucesoImprevisto, resolverImprevisto } from './proceso.js';
+import { sucesoProblema, resolverProblema } from './problemas.js';
 
 // Aplica los efectos de una decisión, ajustados por la dificultad. Devuelve los efectos reales.
 // Lo que valdría el efecto en oro de una opción, con los mismos multiplicadores de dificultad que se aplican al decidir
@@ -67,6 +68,7 @@ export function drawEvent(S) {
     return { id: hito.id, e: hito.e, title: hito.title, text: mr && !mr.ok ? `${mr.fallo} ${hito.text}` : hito.text, opts: hito.opts, hito: hito.hito, ...(mr ? { mision: mr } : {}) };
   }
   const imp = sucesoImprevisto(S); if (imp) return imp; // imprevisto de una obra: decide el gobernante (después de los hitos)
+  const prob = sucesoProblema(S); if (prob) return prob; // un problema que se ve en el pueblo (palomas, basurero, perros)
   const crisis = !!(S.clima.fenomeno || (S.eco && S.eco.fase === 'recesion')), racha = (S.racha || 0) + (crisis ? 1 : 0);
   // Fase 4 (más exigencia): la racha que corta depende de la dificultad, y el corte es un suceso bueno solo a veces;
   // si no, es un año tranquilo.
@@ -92,7 +94,7 @@ export function drawEvent(S) {
 function consecuencia(S, due) {
   const l = S.later.splice(due, 1)[0], L = C.LATER[l.id];
   return {
-    id: l.id, e: L.e, title: L.title, text: `${L.text} Es consecuencia de lo que decidiste en el año ${l.from}.`, followUp: true, bueno: L.bueno,
+    id: l.id, e: L.e, title: L.title, text: `${L.text} ${l.d ? `Vuelve de lo que decidiste en el año ${l.from}, en «${l.d}»: ${l.o.charAt(0).toLowerCase() + l.o.slice(1)}.` : `Es consecuencia de lo que decidiste en el año ${l.from}.`}`, followUp: true, bueno: L.bueno, vuelve: !!l.d,
     opts: [{ l: 'Asumir las consecuencias', fx: L.fx, f: null, why: L.why, vista: L.vista }]
   };
 }
@@ -143,11 +145,12 @@ export function choose(S, i) {
   const ev = S.pend, o = ev.opts[i], leg = S.tr;
   if (o.vista) S.vis = { k: o.vista, y: S.year };
   if (o.imp) resolverImprevisto(S, o.imp); // el proceso de construir: lo que pasa después
+  if (o.prob) resolverProblema(S, o.prob); // el problema se resuelve (o se deja) y el mapa lo muestra
   if (o.vistaA && climaActivo(S)) S.vis = { k: o.vistaA, y: S.year }; // las vistas nuevas solo en acuarela (la v9 no las tenía)
   const real = applyFx(S, o.fx);
   if (o.f) { S.phil[o.f]++; S.corr = clamp(S.corr + (o.f === 'real' ? 9 : o.f === 'util' ? 1 : -4), 0, 100); }
   if (o.promise) S.promises.push({ k: o.promise, base: counts(S)[o.promise], dl: S.year + C.PET.plazo });
-  if (o.later && (o.later[2] === undefined || azar() < o.later[2])) S.later.push({ y: S.year + o.later[0], id: o.later[1], from: S.year });
+  if (o.later && (o.later[2] === undefined || azar() < o.later[2])) S.later.push({ y: S.year + o.later[0], id: o.later[1], from: S.year, ...(climaActivo(S) ? { d: ev.title, o: o.l } : {}) }); // decisiones que vuelven: recuerdan cuál fue
   S.log.unshift({ y: S.year, t: ev.followUp ? `${ev.title}.` : `${ev.title}. Decidiste: ${o.l.toLowerCase()}.` });
   if (climaActivo(S) && !ev.followUp && ev.id) (S.decisiones = S.decisiones || {})[ev.id] = i; // las cartas de las familias recuerdan lo que decidiste
   S.pend = null;
