@@ -8,6 +8,7 @@ import { C } from './contenido.js';
 import { climaActivo } from './clima.js';
 import { epocaHistorica } from './reglas.js';
 import { lado } from './mundo.js';
+import { azar } from './azar.js';
 
 const K = () => C.CALLES;
 export function callesActivas(S) { return climaActivo(S) && !!C.CALLES; }
@@ -16,19 +17,36 @@ export function claveBorde(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
 export const esquina = (N, r, c) => r * (N + 1) + c;
 export const rcEsquina = (N, i) => [Math.floor(i / (N + 1)), i % (N + 1)];
 export function listaCalles(S) { return (S && S.calles) || []; }
+// Caminos de montaña (pedido de Juan): con las lluvias un derrumbe puede tapar un tramo de montaña (S.callesTapadas:
+// lista de bordes «a|b») hasta que se repare; desde la época de la carretera se puede pasar la montaña por túnel
+// (S.tuneles), más caro pero sin derrumbes. Un tramo tapado no une la red ni deja pasar vehículos.
+export function tapadas(S) { return (S && S.callesTapadas) || []; }
+export function tuneles(S) { return (S && S.tuneles) || []; }
+export function enTunel(S, a, b) { return tuneles(S).includes(claveBorde(a, b)); }
+const ABIERTAS = new WeakMap();
+export function callesAbiertas(S) {
+  const L = listaCalles(S), T = tapadas(S);
+  if (!T.length) return L;
+  const c = ABIERTAS.get(L);
+  if (c && c.T === T) return c.v;
+  const v = L.filter(k => !T.includes(k));
+  ABIERTAS.set(L, { T, v });
+  return v;
+}
 
 // Datos derivados (conjunto de bordes, casillas conectadas); se recalculan cuando cambia la lista.
 const CACHE = new WeakMap();
 function datos(S) {
   const L = listaCalles(S), pz = plazaRed(S);
   let d = CACHE.get(L);
-  if (d && d.N === lado(S) && d.pz === pz) return d;
+  if (d && d.N === lado(S) && d.pz === pz && d.tap === tapadas(S)) return d;
   const N = lado(S), M = N + 1, set = new Set(L), con = new Uint8Array(N * N), red = new Uint8Array(N * N);
   let salida = false;
   const vec = {};
   for (const k of L) {
     const [a, b] = k.split('|').map(Number);
     for (const t of casillasDeBorde(N, a, b)) con[t] = 1;
+    if (tapadas(S).includes(k)) continue; // el derrumbe corta el paso
     for (const e of [a, b]) { const r = Math.floor(e / M), c = e % M; if (r === 0 || c === 0 || r === N || c === N) salida = true; }
     (vec[a] = vec[a] || []).push(b); (vec[b] = vec[b] || []).push(a);
   }
@@ -48,7 +66,7 @@ function datos(S) {
     red[pz] = 1;
     for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = r0 + dr, c = c0 + dc; if (r >= 0 && c >= 0 && r < N && c < N) red[r * N + c] = 1; } // pegadas a la plaza
   }
-  d = { N, set, con, red, salida, pz, vistas: d0vistas };
+  d = { N, set, con, red, salida, pz, vistas: d0vistas, tap: tapadas(S) };
   CACHE.set(L, d);
   return d;
 }
@@ -109,22 +127,25 @@ export function trazarCalle(S, a, b) {
   return L;
 }
 // Costo de una ruta: solo los tramos nuevos y los puentes nuevos.
-export function costoCalle(S, ruta) {
+export function tunelPosible(S) { return callesActivas(S) && !!K().tunel && eraCalle(S) === K().tunel.desde; }
+export function costoCalle(S, ruta, tunel = false) {
   const P = K(), E = P.eras[eraCalle(S)], d = datos(S), nuevo = k => !d.set.has(claveBorde(ruta[k - 1], ruta[k]));
+  const porTunel = tunel && tunelPosible(S);
   let tramos = 0, puentes = 0, bosque = 0, montana = 0;
   for (let k = 1; k < ruta.length; k++) {
     if (!nuevo(k)) continue;
     tramos++;
     if (bordeMontana(S, ruta[k - 1], ruta[k])) montana++;
-    if (casillasDeBorde(lado(S), ruta[k - 1], ruta[k]).some(i => S.map[i].t === 'bosque')) bosque++;
+    if (!(porTunel && bordeMontana(S, ruta[k - 1], ruta[k])) && casillasDeBorde(lado(S), ruta[k - 1], ruta[k]).some(i => S.map[i].t === 'bosque')) bosque++; // el túnel no tala
     if (bordeAgua(S, ruta[k - 1], ruta[k])) puentes++;
     else if (k < ruta.length - 1 && esquinaAgua(S, ruta[k])) puentes++;
   }
-  return { tramos, puentes, bosque, montana, ambiente: Math.round(bosque * P.talaAmbiente * 10) / 10, oro: Math.round((tramos * E.costo + montana * E.costo * ((P.montana || 2) - 1) + puentes * P.puente) * S.price), era: E.nombre };
+  const extra = porTunel ? (P.tunel.costo - 1) : ((P.montana || 2) - 1);
+  return { tramos, puentes, bosque, montana, tunel: porTunel ? montana : 0, ambiente: Math.round(bosque * P.talaAmbiente * 10) / 10, oro: Math.round((tramos * E.costo + montana * E.costo * extra + puentes * P.puente) * S.price), era: E.nombre };
 }
-export function construirCalle(S, ruta) {
+export function construirCalle(S, ruta, tunel = false) {
   if (!callesActivas(S) || !ruta || ruta.length < 2) return { ok: false };
-  const k = costoCalle(S, ruta);
+  const k = costoCalle(S, ruta, tunel);
   if (!k.tramos) return { ok: false, motivo: 'ya' };
   if (S.gold < k.oro) return { ok: false, motivo: K().textos.sinOro };
   S.gold -= k.oro;
@@ -132,6 +153,7 @@ export function construirCalle(S, ruta) {
   const set = new Set(listaCalles(S));
   for (let j = 1; j < ruta.length; j++) set.add(claveBorde(ruta[j - 1], ruta[j]));
   S.calles = [...set]; // lista nueva: así se renueva la caché
+  if (k.tunel) { const tu = new Set(tuneles(S)); for (let j = 1; j < ruta.length; j++) if (bordeMontana(S, ruta[j - 1], ruta[j])) tu.add(claveBorde(ruta[j - 1], ruta[j])); S.tuneles = [...tu]; }
   return { ok: true, ...k };
 }
 // ¿La ruta toca la red unida a la plaza? (para avisar al construir un camino que no llega al pueblo)
@@ -139,7 +161,11 @@ export function rutaEnRed(S, ruta) { const v = datos(S).vistas; return !!ruta &&
 // Quita las calles que llegan a una esquina (no se devuelve el oro). Devuelve los bordes quitados.
 export function quitarCalles(S, e) {
   const fuera = listaCalles(S).filter(k => k.split('|').map(Number).includes(e));
-  if (fuera.length) S.calles = listaCalles(S).filter(k => !fuera.includes(k));
+  if (fuera.length) {
+    S.calles = listaCalles(S).filter(k => !fuera.includes(k));
+    if (tapadas(S).some(k => fuera.includes(k))) S.callesTapadas = tapadas(S).filter(k => !fuera.includes(k));
+    if (tuneles(S).some(k => fuera.includes(k))) S.tuneles = tuneles(S).filter(k => !fuera.includes(k));
+  }
   return fuera;
 }
 
@@ -171,6 +197,49 @@ export function mantenimientoCalles(S) {
   return Math.round(listaCalles(S).length * K().eras[eraCalle(S)].mantenimiento * S.price);
 }
 
+// ---------- Derrumbes en los caminos de montaña ----------
+// Con La Niña (o un año de lluvias abundantes) cada tramo de montaña al aire libre puede taparse; las laderas
+// taladas o erosionadas junto al camino lo hacen más probable. El túnel no se tapa. Si nadie lo repara, los vecinos
+// lo abren a pala al cabo de unos años (`S.tapAnio` guarda el año de cada derrumbe).
+export function tramosMontana(S) { return listaCalles(S).filter(k => { const [a, b] = k.split('|').map(Number); return bordeMontana(S, a, b); }); }
+export function derrumbesCalles(S) {
+  const D = K().derrumbe;
+  if (!D || !S.clima) return [];
+  const news = [], fen = S.clima.fenomeno, base = fen === 'nina' ? D.nina : S.clima.lluvias === 'abundantes' ? D.lluvias : 0;
+  // Los vecinos abren a pala los derrumbes viejos.
+  const anio = S.tapAnio || {}, viejos = tapadas(S).filter(k => S.year - (anio[k] ?? S.year) >= D.pala);
+  if (viejos.length) { S.callesTapadas = tapadas(S).filter(k => !viejos.includes(k)); viejos.forEach(k => delete anio[k]); news.push(D.pala_texto); }
+  if (!base) return news;
+  const tu = tuneles(S), ta = tapadas(S), nuevos = [];
+  for (const k of tramosMontana(S)) {
+    if (nuevos.length >= D.maximo) break;
+    if (tu.includes(k) || ta.includes(k)) continue;
+    const [a, b] = k.split('|').map(Number), pelada = casillasDeBorde(lado(S), a, b).some(i => S.map[i].tl || S.map[i].er > 0);
+    if (azar() < base + (pelada ? D.talada : 0)) nuevos.push(k);
+  }
+  if (nuevos.length) {
+    S.callesTapadas = [...ta, ...nuevos];
+    S.tapAnio = anio; nuevos.forEach(k => anio[k] = S.year);
+    const n = nuevos.length;
+    news.push(D.texto.replace('{n}', n).replaceAll('{s}', n === 1 ? '' : 's'));
+  }
+  return news;
+}
+export function costoReparo(S) { const D = K().derrumbe, E = K().eras[eraCalle(S)]; return Math.round(tapadas(S).length * E.costo * D.reparar * S.price); }
+export function costoTunelDerrumbe(S) { const E = K().eras[eraCalle(S)]; return Math.round(tapadas(S).length * E.costo * K().tunel.costo * S.price); }
+// Reparar todos los tramos tapados; o, desde la carretera, pasarlos por túnel (más caro, y ya no se tapan).
+export function repararCaminos(S, tunel = false) {
+  const n = tapadas(S).length;
+  if (!n) return { ok: false };
+  const porTunel = tunel && tunelPosible(S), oro = porTunel ? costoTunelDerrumbe(S) : costoReparo(S);
+  if (S.gold < oro) return { ok: false, motivo: K().textos.sinOro };
+  S.gold -= oro;
+  if (porTunel) S.tuneles = [...new Set([...tuneles(S), ...tapadas(S)])];
+  S.callesTapadas = [];
+  S.tapAnio = {};
+  return { ok: true, n, oro, tunel: porTunel };
+}
+
 // Cierre del año: la época cambia el tipo de calle y la primera salida al borde se anuncia.
 export function callesDelAnio(S) {
   if (!callesActivas(S)) return [];
@@ -179,6 +248,7 @@ export function callesDelAnio(S) {
   if (S.eraCalle && S.eraCalle !== era && listaCalles(S).length) news.push(T.mejora.replace('{era}', K().eras[era].plural));
   S.eraCalle = era;
   if (salidaAlBorde(S) && !S.salidaCalle) { S.salidaCalle = 1; news.push(T.salida); }
+  news.push(...derrumbesCalles(S));
   return news;
 }
 
@@ -197,7 +267,8 @@ export function iniciarCalles(S, centro) {
 // Lo que hay que pintar: tramos (con su marca de agua) y esquinas con puente.
 export function dibujoCalles(S) {
   if (!callesActivas(S)) return null;
-  const tramos = listaCalles(S).map(k => { const [a, b] = k.split('|').map(Number); return [a, b, bordeAgua(S, a, b)]; });
+  const tap = tapadas(S), tu = tuneles(S);
+  const tramos = listaCalles(S).map(k => { const [a, b] = k.split('|').map(Number); return [a, b, bordeAgua(S, a, b), bordeMontana(S, a, b), tu.includes(k), tap.includes(k)]; });
   const enEsq = {};
   for (const [a, b] of tramos) { (enEsq[a] = enEsq[a] || []).push(b); (enEsq[b] = enEsq[b] || []).push(a); }
   const esquinas = Object.entries(enEsq).filter(([e, V]) => V.length >= 2 && esquinaAgua(S, +e)).map(([e, V]) => [+e, V[0], V[1]]);
@@ -206,6 +277,6 @@ export function dibujoCalles(S) {
 // Vecinos de una esquina por la red de calles (para los vehículos).
 export function vecinosPorCalle(S, e) {
   const out = [];
-  for (const k of listaCalles(S)) { const [a, b] = k.split('|').map(Number); if (a === e) out.push(b); else if (b === e) out.push(a); }
+  for (const k of callesAbiertas(S)) { const [a, b] = k.split('|').map(Number); if (a === e) out.push(b); else if (b === e) out.push(a); }
   return out;
 }

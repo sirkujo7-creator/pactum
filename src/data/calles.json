@@ -39,6 +39,25 @@
   ],
   "puente": 20,
   "montana": 2,
+  "derrumbe": {
+    "nina": 0.14,
+    "lluvias": 0.04,
+    "talada": 0.12,
+    "maximo": 3,
+    "reparar": 1.5,
+    "pala": 4,
+    "texto": "⛰️ Las lluvias taparon {n} tramo{s} del camino de la montaña: no pasan mulas ni carros y las obras de ese lado quedan aisladas. Repáralo desde Pendientes.",
+    "pala_texto": "⛏️ Los vecinos abrieron a pala el camino que tapó el derrumbe hace años.",
+    "aviso": "Derrumbe: {n} tramo{s} del camino de la montaña tapado{s}. Las obras de ese lado quedan aisladas.",
+    "leccion": "Las vías de montaña son las más caras de mantener en Colombia: con cada invierno se tapan, y un pueblo incomunicado pierde sus cosechas. Por eso el bosque en las laderas (que sostiene la tierra) y las obras de prevención valen más que la reparación."
+  },
+  "tunel": {
+    "desde": "carretera",
+    "costo": 3.5,
+    "nombre": "Túnel",
+    "ayuda": "Por túnel: los tramos de la montaña cuestan más, pero no talan bosque y los derrumbes no los tapan.",
+    "leccion": "Un túnel cuesta mucho al principio, pero ahorra años de derrumbes. El Túnel de La Línea, entre el Tolima y el Quindío, tardó décadas en terminarse."
+  },
   "comercio": 0.2,
   "conComercio": [
     "mercado",
