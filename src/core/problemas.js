@@ -96,3 +96,11 @@ export function resolverProblema(S, pr) {
   const st = S.prob[pr.id] = S.prob[pr.id] || {};
   st.hasta = S.year + (o.dura || 10); st.sigue = !!o.sigue; st.veces = (st.veces || 0) + 1; if (!o.sigue) st.n = 0;
 }
+
+// Problemas que se ven en una casilla (para su ficha): el basurero, el humo y las ratas en su sitio; las palomas, los
+// perros y las ventas en la plaza.
+export function problemasEn(S, i) {
+  if (!problemasActivos(S) || !S.prob) return [];
+  const pz = S.map.findIndex(x => x.b === 'fundacion'), en = { basurero: sitioDe(S, 'basurero'), humo: sitioDe(S, 'humo'), ratas: sitioDe(S, 'ratas'), palomas: pz, perros: pz, ventas: pz };
+  return Object.entries(K().problemas).filter(([id]) => en[id] === i && problemaVisible(S, id)).map(([id, P]) => ({ id, icono: P.icono, titulo: P.titulo, causa: P.causa, remedio: P.remedio, pronto: (S.prob[id].n || 0) < P.umbral && !(S.prob[id].hasta > S.year) }));
+}

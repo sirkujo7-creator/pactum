@@ -88,7 +88,12 @@
             "animo": -6
           }
         },
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_festival_fama",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Cobrar entrada",
@@ -102,7 +107,12 @@
         "porque": "Hay fiesta y el tesoro gana, pero los más pobres miran desde afuera.",
         "vista": "festival",
         "aQuien": "El cobro llena el tesoro y le gusta a la élite, que puede pagar; los campesinos quedan por fuera y crece la desigualdad.",
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 6,
+          "id": "v_festival_elite",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Cancelarlo",
@@ -185,7 +195,12 @@
         "porque": "Si la escasez es de todos, el sacrificio también.",
         "vista": "drought",
         "aQuien": "Todos comen menos por igual: baja el ánimo, pero el sacrificio compartido sube la igualdad.",
-        "huella": "olla"
+        "huella": "olla",
+        "despuesA": {
+          "anios": 7,
+          "id": "v_sequia_confianza",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Comprar alimento afuera",
@@ -219,7 +234,12 @@
         "porque": "Mantienes la producción, pero dejas atrás a quienes no producen.",
         "vista": "drought",
         "aQuien": "Los campesinos, que producen, reciben primero; los artesanos, que compran su comida, quedan atrás y la igualdad baja.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_sequia_rencor",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -353,7 +373,12 @@
             "confianza": -4
           }
         },
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 9,
+          "id": "v_plaga_resistente",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Control biológico",
@@ -372,7 +397,12 @@
             "alimento": -12
           }
         },
-        "huella": "vivero"
+        "huella": "vivero",
+        "despuesA": {
+          "anios": 9,
+          "id": "v_plaga_control",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Dejar que pase",
@@ -571,7 +601,12 @@
         "filosofia": "real",
         "porque": "Cuidas el tesoro; pierdes a quienes forman ciudadanos.",
         "aQuien": "El tesoro se ahorra el aumento; los maestros se desaniman, el pueblo lo desaprueba y la élite celebra el ahorro.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_maestros_fuga",
+          "probabilidad": 0.6
+        }
       }
     ]
   },
@@ -606,7 +641,12 @@
             "oro": -20
           }
         },
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_huelga_pacto",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Subsidiar el aumento con el tesoro",
@@ -662,7 +702,12 @@
         "filosofia": "deon",
         "porque": "Nadie tiene derecho a dañar lo que es de todos.",
         "aQuien": "Los dueños de los talleres pagan los filtros y el río se limpia.",
-        "huella": "vivero"
+        "huella": "vivero",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_rio_limpio",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Multar a los dueños",
@@ -780,7 +825,12 @@
         "filosofia": "deon",
         "porque": "La vida no tiene precio de mercado.",
         "aQuien": "El tesoro paga, pero se salvan más vidas y el pueblo agradece un gobierno que cuida.",
-        "huella": "olla"
+        "huella": "olla",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_salud_confianza",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Atender a quien pueda pagar",
@@ -842,7 +892,12 @@
         "filosofia": "util",
         "porque": "Retienes la inversión, pero el esfuerzo fiscal recae en otros.",
         "aQuien": "La élite paga menos y se queda contenta; lo que deja de pagar pesa sobre los demás, y baja la igualdad.",
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_elite_mas",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Mantener la tasa",
@@ -874,7 +929,12 @@
         "filosofia": "virt",
         "porque": "Un punto medio: el capital se queda y devuelve algo.",
         "aQuien": "La élite cede algo y deja inversión social, que llega a los campesinos.",
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 9,
+          "id": "v_elite_pacto",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -921,7 +981,12 @@
         "filosofia": "util",
         "porque": "Enfrías la economía: duele hoy, estabiliza mañana.",
         "aQuien": "Menos gasto público frena la inflación y ahorra oro, pero los trabajadores pierden ingresos y empleos.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despuesA": {
+          "anios": 7,
+          "id": "v_recorte_huecos",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Explicar la situación y esperar",
@@ -1072,7 +1137,12 @@
         "filosofia": "util",
         "porque": "Liquidez inmediata. Revisa si tu flujo de caja soporta la cuota.",
         "aQuien": "Entra oro hoy, pero la deuda crece más de lo que recibes: la pagarás con intereses.",
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_prestamo_cuotas",
+          "probabilidad": 0.7
+        }
       },
       {
         "texto": "Rechazar",
@@ -1108,7 +1178,12 @@
             "oro": -30
           }
         },
-        "huella": "tratado"
+        "huella": "tratado",
+        "despuesA": {
+          "anios": 9,
+          "id": "v_alianza_ayuda",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Exigir ventajas",
@@ -1154,7 +1229,12 @@
             "oro": -40
           }
         },
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 7,
+          "id": "v_decreto_pleito",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Rechazarlo",
@@ -1178,7 +1258,12 @@
         "filosofia": "virt",
         "porque": "Por el pueblo y con el pueblo: la deliberación también educa.",
         "aQuien": "El pueblo decide y se siente escuchado; la consulta cuesta y la élite pierde, pero con más apoyo de todos.",
-        "huella": "placa"
+        "huella": "placa",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_consulta_cultura",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -1341,6 +1426,11 @@
           "efectos": {
             "oro": -60
           }
+        },
+        "despuesA": {
+          "anios": 8,
+          "id": "v_ayuda_respeto",
+          "probabilidad": 0.4
         }
       },
       {
@@ -1375,7 +1465,12 @@
         "filosofia": "util",
         "porque": "Duele dejar el lugar de siempre, pero evita la próxima tragedia.",
         "aQuien": "Mudarse duele a los campesinos de la orilla, pero el pueblo ve prudencia y se evitan tragedias futuras.",
-        "huella": "parcela"
+        "huella": "parcela",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_reubicar_salvo",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Reconstruir en el mismo lugar",
@@ -1433,7 +1528,12 @@
             "alimento": -20
           }
         },
-        "huella": "vivero"
+        "huella": "vivero",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_semillas_dependencia",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Semillas criollas resistentes",
@@ -1457,7 +1557,12 @@
         "filosofia": "contr",
         "porque": "El conocimiento de los mayores es de todos y protege a los más pobres.",
         "aQuien": "Los saberes de los mayores dan valor a los campesinos más pobres y protegen la comida.",
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_semillas_saber",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -1540,7 +1645,12 @@
         "filosofia": "virt",
         "porque": "La prudencia guarda en la abundancia para los años de escasez.",
         "aQuien": "La comida de más queda de reserva: protege al pueblo en una sequía o una mala cosecha.",
-        "huella": "granero"
+        "huella": "granero",
+        "despuesA": {
+          "anios": 6,
+          "id": "v_granero_salva",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Vender el excedente",
@@ -1611,7 +1721,12 @@
         "filosofia": "contr",
         "porque": "Un pueblo abierto crece con quienes llegan.",
         "aQuien": "Algunos viajeros se quedan: llegan habitantes nuevos y el pueblo se siente acogedor.",
-        "huella": "colono"
+        "huella": "colono",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_viajeros_familias",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -1644,7 +1759,12 @@
         "filosofia": "deon",
         "porque": "Cuidar la tierra es un deber con quienes vendrán.",
         "aQuien": "Las laderas ganan árboles: sube el ambiente y los campesinos protegen sus tierras de la erosión.",
-        "huella": "arboleda"
+        "huella": "arboleda",
+        "despuesA": {
+          "anios": 12,
+          "id": "v_minga_bosque",
+          "probabilidad": 0.6
+        }
       },
       {
         "texto": "Agradecer y dejarlos descansar",
@@ -1721,7 +1841,12 @@
         "filosofia": "contr",
         "porque": "La educación es la vía para que los menos favorecidos mejoren su lugar.",
         "aQuien": "Parte del dinero se invierte en educación: sube la igualdad y el pueblo agradece.",
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 10,
+          "id": "v_paisano_beca",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Que su aporte vaya al tesoro",
@@ -1784,7 +1909,12 @@
         "filosofia": "real",
         "porque": "El mercado sabrá premiar la buena idea.",
         "aQuien": "La élite compra el invento y lo aprovecha; el tesoro cobra el impuesto de la venta.",
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_inventora_ida",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Nombrarla maestra de oficios",
@@ -1816,7 +1946,12 @@
         "filosofia": "contr",
         "porque": "Las desigualdades solo se justifican si benefician a los peores situados.",
         "aQuien": "Atienden a quienes menos tienen: sube la igualdad y el ánimo de los campesinos.",
-        "huella": "olla"
+        "huella": "olla",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_voluntarios_barrio",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Ubicarlos en el centro, donde vive más gente",
@@ -1853,7 +1988,12 @@
         "filosofia": "util",
         "porque": "Aprovechar la oportunidad trae recursos para todos.",
         "aQuien": "El tesoro y los comerciantes (élite) ganan con el mejor precio.",
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_cafe_intermediario",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Crear una cooperativa campesina",
@@ -4404,7 +4544,12 @@
         "filosofia": "virt",
         "porque": "Destrucción creativa (Schumpeter): el oficio viejo muere, hay que preparar a la gente para el nuevo.",
         "aQuien": "El tesoro paga los cursos; los obreros se reinventan.",
-        "huella": "mural"
+        "huella": "mural",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_robots_tecnicos",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Cobrar un impuesto a los robots",
@@ -4428,7 +4573,12 @@
         "filosofia": "real",
         "porque": "Toda revolución industrial destruye empleos y luego crea otros.",
         "aQuien": "Los dueños ganan; los despedidos se las arreglan solos.",
-        "huella": "pancarta"
+        "huella": "pancarta",
+        "despuesA": {
+          "anios": 8,
+          "id": "v_robots_barrio",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -4525,7 +4675,12 @@
         },
         "filosofia": "real",
         "porque": "Recordar el dolor puede reabrir las heridas.",
-        "aQuien": "Nadie gasta oro; las familias sienten que el pueblo las olvidó."
+        "aQuien": "Nadie gasta oro; las familias sienten que el pueblo las olvidó.",
+        "despuesA": {
+          "anios": 12,
+          "id": "v_silencio",
+          "probabilidad": 0.5
+        }
       }
     ]
   },
@@ -4641,7 +4796,12 @@
         "filosofia": "util",
         "porque": "Más visitantes, más empleo y más oro para el tesoro.",
         "aQuien": "Entra el oro; la gente del pueblo tiene que pagar para entrar a su propia fiesta.",
-        "huella": "valla"
+        "huella": "valla",
+        "despuesA": {
+          "anios": 9,
+          "id": "v_turismo_vendido",
+          "probabilidad": 0.5
+        }
       },
       {
         "texto": "Mantenerla comunitaria y gratuita",

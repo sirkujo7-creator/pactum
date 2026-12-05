@@ -44,7 +44,9 @@
             "probabilidad": 0.5
           }
         }
-      ]
+      ],
+      "causa": "Hay dos o más mercados: las palomas comen lo que sobra de los puestos.",
+      "remedio": "Limpiar el mercado y poner comederos lejos de la comida, o espantarlas."
     },
     "basurero": {
       "icono": "🦅",
@@ -89,7 +91,9 @@
             "probabilidad": 0.6
           }
         }
-      ]
+      ],
+      "causa": "El pueblo ya es grande y el ambiente está bajo: nadie recoge la basura.",
+      "remedio": "Un relleno sanitario, quemarla o subir el ambiente con parques y bosques."
     },
     "perros": {
       "icono": "🐕",
@@ -133,7 +137,9 @@
             "probabilidad": 0.45
           }
         }
-      ]
+      ],
+      "causa": "Hay muchos ranchos: en las casas pobres ya no alcanza la comida para los perros.",
+      "remedio": "Mejorar el nivel de vida de las casas, o una campaña de adopción y vacunas."
     },
     "ventas": {
       "icono": "🧺",
@@ -182,7 +188,9 @@
             "probabilidad": 0.5
           }
         }
-      ]
+      ],
+      "causa": "Hay gente sin empleo en un pueblo grande: se rebuscan vendiendo en la calle.",
+      "remedio": "Crear empleo (fincas, talleres, mercados) o darles una galería con puestos."
     },
     "humo": {
       "icono": "🏭",
@@ -229,7 +237,9 @@
             "probabilidad": 0.6
           }
         }
-      ]
+      ],
+      "causa": "Las fábricas quedaron en medio de las casas y el humo baja sobre los patios.",
+      "remedio": "Chimeneas altas y filtros, o poner las fábricas nuevas lejos de las casas."
     },
     "ratas": {
       "icono": "🐀",
@@ -288,7 +298,9 @@
             "probabilidad": 0.6
           }
         }
-      ]
+      ],
+      "causa": "El mercado guarda mal el grano y el ambiente está regular.",
+      "remedio": "Bodegas de cemento y aseo, gatos o subir el ambiente."
     }
   },
   "maxVeces": 2

@@ -151,6 +151,7 @@ export function choose(S, i) {
   if (o.f) { S.phil[o.f]++; S.corr = clamp(S.corr + (o.f === 'real' ? 9 : o.f === 'util' ? 1 : -4), 0, 100); }
   if (o.promise) S.promises.push({ k: o.promise, base: counts(S)[o.promise], dl: S.year + C.PET.plazo });
   if (o.later && (o.later[2] === undefined || azar() < o.later[2])) S.later.push({ y: S.year + o.later[0], id: o.later[1], from: S.year, ...(climaActivo(S) ? { d: ev.title, o: o.l } : {}) }); // decisiones que vuelven: recuerdan cuál fue
+  if (o.laterA && climaActivo(S) && C.LATER[o.laterA[1]] && azar() < o.laterA[2]) S.later.push({ y: S.year + o.laterA[0], id: o.laterA[1], from: S.year, d: ev.title, o: o.l }); // decisiones comunes que vuelven (solo acuarela)
   S.log.unshift({ y: S.year, t: ev.followUp ? `${ev.title}.` : `${ev.title}. Decidiste: ${o.l.toLowerCase()}.` });
   if (climaActivo(S) && !ev.followUp && ev.id) (S.decisiones = S.decisiones || {})[ev.id] = i; // las cartas de las familias recuerdan lo que decidiste
   S.pend = null;
