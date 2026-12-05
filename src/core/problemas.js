@@ -1,14 +1,18 @@
 // Lo que se ve en el pueblo tiene razón de existir (pedido de Juan: «cada cosa aparece porque hay felicidad, porque la
 // da, porque es necesaria o porque causa un problema que hay que resolver»). Solo en acuarela.
-// Tres problemas que nacen de cómo va el pueblo y primero se ven en el mapa:
+// Problemas que nacen de cómo va el pueblo y primero se ven en el mapa:
 //  · palomas: muchos mercados (comen las sobras);
 //  · basurero con gallinazos: ambiente bajo con un pueblo grande;
-//  · perros sin dueño: muchas casas pobres (ranchos).
+//  · perros sin dueño: muchas casas pobres (ranchos);
+//  · ventas en la calle: pueblo grande con gente sin empleo;
+//  · humo sobre las casas: fábricas en medio de las casas;
+//  · ratas en el mercado: pueblo grande con mercado y ambiente regular.
 // Si el problema dura sus años (umbral), llega como decisión del año, con su costo; dejarlo puede volver después
 // (consecuencias en consecuencias.json). Al resolverlo desaparece del mapa por un tiempo (dura).
 // S.prob = { id: { n: años seguidos con la causa, hasta: año en que puede volver, sigue: sigue visible, i: casilla } }
 import { C } from './contenido.js';
 import { climaActivo } from './clima.js';
+import { society } from './sociedad.js';
 
 const K = () => C.PROBLEMAS;
 export const problemasActivos = S => climaActivo(S) && !!K();
@@ -19,7 +23,21 @@ function causa(S, cond) {
   if (cond.ambienteBajo && !((S.env ?? 60) < cond.ambienteBajo)) return false;
   if (cond.habitantes && (S.pop || 0) < cond.habitantes) return false;
   if (cond.ranchos && m.filter(x => x.b === 'casa' && !x.ob && x.vida === 0).length < cond.ranchos) return false;
+  if (cond.desempleo) { const so = society(S); if (!(so.P > 0 && so.un / so.P >= cond.desempleo)) return false; } // gente sin trabajo
+  if (cond.talleres && hay('taller') < cond.talleres) return false;
+  if (cond.casasCercaTaller && casasCercaTaller(S).n < cond.casasCercaTaller) return false;
   return true;
+}
+// La fábrica con más casas a dos casillas o menos (allí cae el humo) y cuántas son en total.
+function casasCercaTaller(S) {
+  const N = Math.round(Math.sqrt(S.map.length)), m = S.map; let n = 0, mejor = -1, max = 0;
+  m.forEach((x, i) => {
+    if (x.b !== 'taller' || x.ob) return;
+    const r = Math.floor(i / N), c = i % N; let k = 0;
+    for (let R = r - 2; R <= r + 2; R++) for (let Cc = c - 2; Cc <= c + 2; Cc++) if (R >= 0 && Cc >= 0 && R < N && Cc < N && m[R * N + Cc].b === 'casa' && !m[R * N + Cc].ob) k++;
+    n += k; if (k > max) { max = k; mejor = i; }
+  });
+  return { n, i: mejor };
 }
 // Donde se forma el basurero: junto a la casa más lejana de la plaza, en una casilla libre (siempre la misma).
 function sitioBasurero(S) {
@@ -48,6 +66,8 @@ export function problemasDelAnio(S) {
       if (!st.n) news.push(P.aparece);
       st.n++;
       if (id === 'basurero' && !(st.i >= 0 && !S.map[st.i].b)) st.i = sitioBasurero(S);
+      if (id === 'humo') st.i = casasCercaTaller(S).i; // la fábrica de donde sale el humo
+      if (id === 'ratas' && !(st.i >= 0 && S.map[st.i].b === 'mercado')) st.i = S.map.findIndex(x => x.b === 'mercado' && !x.ob); // el mercado de las ratas
       if (st.n >= P.umbral && !S.probPend && (st.veces || 0) < (K().maxVeces || 2)) S.probPend = id; // cada problema llega como decisión dos veces por partida, como mucho
     } else { st.n = Math.max(0, st.n - 1); if (!st.n && S.probPend === id) delete S.probPend; }
   }

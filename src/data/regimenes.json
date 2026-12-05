@@ -24,11 +24,11 @@
         "drift": 1.6
       },
       "ajustesFase3": {
-        "tr": -4,
+        "tr": -8,
         "drift": 4.6,
-        "leyesDescuento": 0.4
+        "leyesDescuento": 0.2
       },
-      "ventaja": "Decreto real: promulgar leyes cuesta 40% menos oro.",
+      "ventaja": "Decreto real: promulgar leyes cuesta 20% menos oro.",
       "riesgo": "Se corrompe rápido (+3 al rumbo cada año si nadie vigila), no hay elecciones que te frenen y la sucesión es una lotería."
     },
     "aristocracia": {

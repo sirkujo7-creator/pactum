@@ -279,6 +279,39 @@ function basurero(g) {
   linea(g, [p[0] - 1.2, p[1] - 1.8], [p[0] + .8, p[1] - .4], .3, '#5A3E22');
   g.fillStyle = 'rgba(30,30,30,.7)'; for (let k = 0; k < 9; k++) g.fillRect(-4 + R() * 9, -6 - R() * 4, .3, .3); // moscas
 }
+// Venta callejera (problema del pueblo: desempleo en un pueblo grande). Antigua: costal en el suelo con frutas y una
+// lona de fique sobre dos varas de guadua. Moderna: sombrilla de colores, mesita plegable con guacales, una caneca de
+// icopor y el letrero «SE VENDEN MINUTOS».
+function ventaCalle(g, moderna) {
+  const R = mulberry(moderna ? 91 : 90);
+  sombraPie(g, 0, 0, 8, 2.6, .2);
+  if (!moderna) {
+    for (const s of [-1, 1]) { const p = Q(-.06, s * .2); linea(g, [p[0], p[1]], [p[0], p[1] - 11], .55, '#8A7A3E'); linea(g, [p[0] - .2, p[1] - 4], [p[0] - .2, p[1] - 4.6], .5, '#6E6030'); } // varas de guadua con nudo
+    { const a = Q(-.06, -.24, 11), b = Q(-.06, .24, 11), c = Q(.14, .24, 8.6), d = Q(.14, -.24, 8.6); rellena(g, [a, b, c, d], '#B89A62', null); g.strokeStyle = 'rgba(90,70,40,.35)'; g.lineWidth = .3; for (let k = 1; k < 6; k++) { const f = k / 6; g.beginPath(); g.moveTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); g.lineTo(d[0] + (c[0] - d[0]) * f, d[1] + (c[1] - d[1]) * f); g.stroke(); } } // lona de fique tejida
+    { const a = Q(.02, -.2), b = Q(.02, .2), c = Q(.22, .2), d = Q(.22, -.2); rellena(g, [a, b, c, d], '#A88A58', null); } // costal tendido
+    const frutas = ['#E8B828', '#D8562A', '#7AA040', '#C83A2A', '#F0D060'];
+    for (let k = 0; k < 4; k++) { const cen = Q(.08 + (k % 2) * .08, -.12 + Math.floor(k / 2) * .16); for (let j = 0; j < 6; j++) { const x = cen[0] + (R() - .5) * 2.4, y = cen[1] - j * .3 + (R() - .5) * .8; elip(g, x, y - .5, .7, .55, frutas[(k + j) % 5]); elip(g, x - .2, y - .7, .25, .18, 'rgba(255,255,255,.4)'); } } // montoncitos de fruta
+    const ca = Q(-.12, -.18); cilindro(g, ca[0], ca[1], 1.6, 2.4, '#9A7444', { tapa: '#C8A46E' }); // canasto
+    return;
+  }
+  const pie = Q(-.04, 0); linea(g, [pie[0], pie[1]], [pie[0], pie[1] - 16], .45, '#8A8E92');
+  const cx = pie[0], cy = pie[1] - 16, cols = ['#2E6FB0', '#F0C030', '#D83A3A', '#2E9A5A'];
+  for (let k = 0; k < 8; k++) { const a0 = k / 8 * Math.PI * 2, a1 = (k + 1) / 8 * Math.PI * 2; g.fillStyle = cols[k % 4]; g.beginPath(); g.moveTo(cx, cy - 1.8); g.lineTo(cx + Math.cos(a0) * 8, cy + Math.sin(a0) * 3 + 1); g.lineTo(cx + Math.cos(a1) * 8, cy + Math.sin(a1) * 3 + 1); g.closePath(); g.fill(); }
+  g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(cx + 1.4, cy + 1.4, 6.6, 2, 0, 0, Math.PI); g.fill();
+  const M = cajaPx(g, ...Q(.04, .02), .3, .16, 3.2, '#E8E4DC', { izq: '#F4F1EA', top: '#DAD5CA' }); // mesita plegable
+  for (let k = 0; k < 3; k++) { const p = Q(.02, -.12 + k * .11, 3.2); cajaPx(g, p[0], p[1], .05, .05, 1.4, ['#C8283A', '#E8B828', '#2E9A4A'][k], { borde: null }); for (let j = 0; j < 3; j++) elip(g, p[0] - .6 + j * .6, p[1] - 1.6, .4, .3, ['#E8B828', '#D8562A', '#7AA040'][(k + j) % 3]); } // guacales con fruta y dulces
+  const ic = Q(.14, -.24); cajaPx(g, ic[0], ic[1], .06, .05, 2.4, '#F4F4F4', { izq: '#FFFFFF', top: '#E8EEF2' }); // caneca de icopor
+  { const p = Q(.16, .22); cajaPx(g, p[0], p[1], .005, .09, 3.6, '#F4E6A0', { izq: '#FAF0B8', borde: null }); g.fillStyle = '#C8283A'; g.font = 'bold 1.1px sans-serif'; g.save(); g.translate(p[0] - 1.6, p[1] - 2.6); g.transform(1, -.5, 0, 1, 0, 0); g.fillText('MINUTOS', 0, 0); g.restore(); } // letrero
+}
+// Rata (problema del pueblo: ratas en el mercado): de lado, gris parda, con la cola larga. Dos cuadros al correr.
+function rata(g, f) {
+  elip(g, .4, .3, 2.2, .5, 'rgba(30,25,20,.22)');
+  g.strokeStyle = '#B8887A'; g.lineWidth = .3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-1.8, -.8); g.quadraticCurveTo(-3.4, f ? -.2 : -1.6, -4.4, f ? -1 : -.4); g.stroke(); // cola
+  for (const [x, d] of [[-1, f ? .4 : -.4], [1.1, f ? -.4 : .4]]) linea(g, [x, -.4], [x + d, .1], .35, '#6E5A4E'); // patas
+  elip(g, -.2, -1, 2, 1.1, '#6A5C52'); elip(g, -.5, -1.4, 1.3, .55, '#8A7A6C'); // cuerpo con luz arriba
+  elip(g, 1.8, -1.1, 1, .8, '#6A5C52', -.2); elip(g, 2.7, -.9, .35, .3, '#C89A8A'); // cabeza y hocico
+  elip(g, 1.5, -1.9, .4, .45, '#B8887A'); punto(g, 2.1, -1.3, .16, '#1A1210'); // oreja y ojo
+}
 function recetas() {
   return [
     ['bancaNueva', 16, 10, 8, 6, bancaNueva], ['bancaVieja', 16, 10, 8, 6, g => bancoMadera(g, 0, 0)],
@@ -291,6 +324,8 @@ function recetas() {
     ['columpio', 30, 22, 15, 15, columpio], ['columpioSilla', 6, 12, 3, 1, columpioSilla],
     ['balancin', 16, 8, 8, 5, balancin], ['balancinTabla', 26, 12, 13, 7, balancinTabla],
     ['mula', 26, 20, 11, 16, mulaAmarrada],
+    ['ventaCalle0', 30, 26, 15, 17, g => ventaCalle(g, false)], ['ventaCalle1', 34, 34, 17, 23, g => ventaCalle(g, true)],
+    ['rata0', 12, 6, 6, 4.4, g => rata(g, 0)], ['rata1', 12, 6, 6, 4.4, g => rata(g, 1)],
     ['paloma0', 8, 6, 4, 4.6, g => paloma(g, 0)], ['paloma1', 8, 6, 4, 4.6, g => paloma(g, 1)], ['paloma2', 8, 8, 4, 4, g => paloma(g, 2)], ['paloma3', 8, 8, 4, 4, g => paloma(g, 3)]
   ];
 }
