@@ -754,5 +754,348 @@
       "alimento": -4
     },
     "porque": "Las enfermedades que pasan de los animales a la gente nacen donde se juntan basura, agua estancada y comida mal guardada."
+  },
+  "v_festival_fama": {
+    "icono": "🎶",
+    "titulo": "El festival ya tiene nombre",
+    "texto": "Los músicos que tocaron en aquel festival vuelven cada año y traen visitantes de otras polis. Las posadas se llenan.",
+    "efectos": {
+      "oro": 20,
+      "animo": 3
+    },
+    "porque": "La cultura también es economía: lo que se cuida con paciencia termina atrayendo gente y dinero.",
+    "tipo": "bueno"
+  },
+  "v_festival_elite": {
+    "icono": "🎟️",
+    "titulo": "El festival de los que pueden pagar",
+    "texto": "Las familias pobres ya no van al festival; ahora hacen su propia fiesta en el barrio y miran con recelo la plaza.",
+    "efectos": {
+      "igualdad": -3,
+      "campesinos": -3
+    },
+    "porque": "Cuando lo que era de todos se cobra, se parte la comunidad en dos."
+  },
+  "v_sequia_confianza": {
+    "icono": "🤝",
+    "titulo": "Cuando nos tocó a todos por igual",
+    "texto": "En la siguiente sequía la gente recuerda el racionamiento justo y acepta las medidas sin protestas.",
+    "efectos": {
+      "confianza": 4,
+      "animo": 2
+    },
+    "porque": "La justicia en la crisis se guarda en la memoria colectiva como confianza.",
+    "tipo": "bueno"
+  },
+  "v_sequia_rencor": {
+    "icono": "🌾",
+    "titulo": "Los que se quedaron sin ración",
+    "texto": "Los artesanos no olvidan el año en que el gobierno les quitó la comida para dársela al campo. Votan y protestan en bloque.",
+    "efectos": {
+      "artesanos": -4,
+      "confianza": -2
+    },
+    "porque": "Repartir en la escasez crea ganadores y perdedores, y los perdedores tienen memoria."
+  },
+  "v_plaga_resistente": {
+    "icono": "🧪",
+    "titulo": "La plaga volvió más fuerte",
+    "texto": "La plaga regresó y el veneno ya no le hace nada. Los abejeros dicen que las colmenas se murieron con la fumigación de aquel año.",
+    "efectos": {
+      "alimento": -12,
+      "ambiente": -3
+    },
+    "porque": "El veneno selecciona a los insectos que lo resisten: cada fumigación vuelve más difícil la siguiente."
+  },
+  "v_plaga_control": {
+    "icono": "🐞",
+    "titulo": "Los cucarrones se quedaron",
+    "texto": "Los insectos que se soltaron contra la plaga se quedaron en las fincas: la plaga no ha vuelto y las cosechas son estables.",
+    "efectos": {
+      "alimento": 12,
+      "campesinos": 3
+    },
+    "porque": "Un control natural cuesta al principio y protege por años.",
+    "tipo": "bueno"
+  },
+  "v_maestros_fuga": {
+    "icono": "🎒",
+    "titulo": "Los maestros que se fueron",
+    "texto": "Los mejores maestros se fueron a enseñar a Santafé. Hoy una generación sale de la escuela leyendo mal.",
+    "efectos": {
+      "igualdad": -3,
+      "artesanos": -3,
+      "confianza": -2
+    },
+    "porque": "La educación mal pagada se paga después en ciudadanos que entienden menos."
+  },
+  "v_huelga_pacto": {
+    "icono": "🤝",
+    "titulo": "El pacto de los talleres",
+    "texto": "Dueños y obreros siguen reuniéndose cada año desde aquella huelga. No ha habido otro paro y los talleres producen más.",
+    "efectos": {
+      "oro": 15,
+      "artesanos": 3
+    },
+    "porque": "Las instituciones de diálogo evitan los conflictos antes de que estallen.",
+    "tipo": "bueno"
+  },
+  "v_rio_limpio": {
+    "icono": "🐟",
+    "titulo": "Vuelven los peces",
+    "texto": "Los pescadores cuentan que los bocachicos volvieron al tramo del río donde antes no había nada vivo.",
+    "efectos": {
+      "ambiente": 4,
+      "campesinos": 2,
+      "alimento": 5
+    },
+    "porque": "Lo que se invierte en el ambiente regresa como comida, salud y orgullo.",
+    "tipo": "bueno"
+  },
+  "v_salud_confianza": {
+    "icono": "🏥",
+    "titulo": "El año en que nadie quedó por fuera",
+    "texto": "Las madres llevan a los niños al médico apenas se enferman: confían en el hospital desde aquella epidemia. Las enfermedades se cortan a tiempo.",
+    "efectos": {
+      "habitantes": 3,
+      "confianza": 3
+    },
+    "porque": "La salud pública gratuita crea el hábito de consultar a tiempo, y eso salva más vidas que cualquier remedio.",
+    "tipo": "bueno"
+  },
+  "v_elite_mas": {
+    "icono": "🎩",
+    "titulo": "Ahora piden más",
+    "texto": "Las familias ricas vuelven a amenazar con irse si no les bajan otra vez los impuestos. Aprendieron que la amenaza funciona.",
+    "efectos": {
+      "elite": -4,
+      "confianza": -3
+    },
+    "porque": "Ceder ante una amenaza enseña a quien amenaza que debe volver a hacerlo."
+  },
+  "v_elite_pacto": {
+    "icono": "🏫",
+    "titulo": "La escuela que pagaron los ricos",
+    "texto": "La escuela que se levantó con aquel pacto ya gradúa a sus primeros bachilleres; algunos hijos de campesinos trabajan hoy en los negocios de la élite.",
+    "efectos": {
+      "igualdad": 3,
+      "elite": 2,
+      "campesinos": 2
+    },
+    "porque": "Un pacto social bien hecho deja a todos mejor que la pelea.",
+    "tipo": "bueno"
+  },
+  "v_recorte_huecos": {
+    "icono": "🕳️",
+    "titulo": "Los huecos del recorte",
+    "texto": "Los caminos que no se arreglaron en aquel recorte están llenos de huecos y las escuelas sin pupitres. Arreglarlo ahora cuesta el doble.",
+    "efectos": {
+      "oro": -25,
+      "confianza": -2
+    },
+    "porque": "Lo que se ahorra dejando de mantener se paga después con intereses."
+  },
+  "v_consulta_cultura": {
+    "icono": "🗳️",
+    "titulo": "El pueblo que se acostumbró a votar",
+    "texto": "Desde aquella consulta, la gente pide ser consultada en lo importante y participa más en las asambleas.",
+    "efectos": {
+      "confianza": 4
+    },
+    "porque": "La participación es un hábito: se aprende participando.",
+    "tipo": "bueno"
+  },
+  "v_decreto_pleito": {
+    "icono": "⚖️",
+    "titulo": "La demanda contra el impuesto",
+    "texto": "Los afectados por el impuesto de solidaridad demandaron al gobierno: el juez dice que se aprobó sin debate.",
+    "efectos": {
+      "oro": -20,
+      "confianza": -3
+    },
+    "porque": "Una buena idea impuesta sin debate pierde legitimidad."
+  },
+  "v_prestamo_cuotas": {
+    "icono": "🏦",
+    "titulo": "Las cuotas del préstamo extranjero",
+    "texto": "El banco extranjero sube los intereses: la cuota del préstamo de aquel año se come una parte grande del presupuesto.",
+    "efectos": {
+      "oro": -40,
+      "elite": -2
+    },
+    "porque": "La deuda en moneda ajena sube cuando cambian las condiciones de afuera, y no se controla desde casa."
+  },
+  "v_alianza_ayuda": {
+    "icono": "🤝",
+    "titulo": "El vecino que llegó a ayudar",
+    "texto": "En el peor año, el pueblo vecino manda carretas de comida y brazos sin que nadie se lo pida: es la alianza de aquel año.",
+    "efectos": {
+      "alimento": 15,
+      "confianza": 3
+    },
+    "porque": "La confianza entre vecinos es un seguro que se paga en los buenos años y se cobra en los malos.",
+    "tipo": "bueno"
+  },
+  "v_ayuda_respeto": {
+    "icono": "🌐",
+    "titulo": "Nos tratan como iguales",
+    "texto": "La agencia extranjera vuelve con un proyecto nuevo y esta vez pregunta primero qué necesita el pueblo.",
+    "efectos": {
+      "oro": 30,
+      "confianza": 2
+    },
+    "porque": "Negociar con firmeza enseña al otro a respetar.",
+    "tipo": "bueno"
+  },
+  "v_reubicar_salvo": {
+    "icono": "🏘️",
+    "titulo": "El barrio que se salvó",
+    "texto": "La creciente se lleva la orilla donde vivían las familias que reubicaste. Esta vez nadie murió.",
+    "efectos": {
+      "habitantes": 2,
+      "confianza": 5
+    },
+    "porque": "Prevenir es más barato que reconstruir y no tiene muertos.",
+    "tipo": "bueno"
+  },
+  "v_semillas_dependencia": {
+    "icono": "💸",
+    "titulo": "Las semillas que hay que comprar",
+    "texto": "Las semillas productivas no se pueden guardar para la siguiente siembra: hay que comprarlas cada año a la compañía, que subió el precio.",
+    "efectos": {
+      "oro": -20,
+      "campesinos": -3
+    },
+    "porque": "Cuando el campesino ya no guarda su semilla, depende de quien la vende."
+  },
+  "v_semillas_saber": {
+    "icono": "🌽",
+    "titulo": "Las abuelas tenían razón",
+    "texto": "Con el clima cambiando, las variedades criollas que se recuperaron aguantan donde las otras se secan.",
+    "efectos": {
+      "alimento": 12,
+      "campesinos": 3
+    },
+    "porque": "La diversidad de semillas es un seguro contra lo que no se puede prever.",
+    "tipo": "bueno"
+  },
+  "v_granero_salva": {
+    "icono": "🌾",
+    "titulo": "El maíz guardado",
+    "texto": "Llega un año malo y el maíz guardado de aquella cosecha alcanza para que nadie pase hambre.",
+    "efectos": {
+      "alimento": 12,
+      "confianza": 2
+    },
+    "porque": "Ahorrar en la abundancia es la primera regla de las finanzas, también para un pueblo.",
+    "tipo": "bueno"
+  },
+  "v_viajeros_familias": {
+    "icono": "🧳",
+    "titulo": "Los nietos de los arrieros",
+    "texto": "Los arrieros que se quedaron formaron familia; sus hijos abrieron tiendas y una herrería.",
+    "efectos": {
+      "habitantes": 3,
+      "artesanos": 3
+    },
+    "porque": "La migración trae brazos, oficios e ideas: muchas ciudades crecieron así.",
+    "tipo": "bueno"
+  },
+  "v_minga_bosque": {
+    "icono": "🌳",
+    "titulo": "El bosque de la minga",
+    "texto": "Los árboles que sembró la minga ya son un bosque: la quebrada no se seca en verano y la ladera ya no se derrumba.",
+    "efectos": {
+      "ambiente": 5,
+      "alimento": 5
+    },
+    "porque": "Un árbol sembrado hoy trabaja gratis por cincuenta años.",
+    "tipo": "bueno"
+  },
+  "v_paisano_beca": {
+    "icono": "🎓",
+    "titulo": "La becada del paisano",
+    "texto": "Una niña que estudió con el aporte del paisano vuelve graduada de médica y abre consultorio en el pueblo.",
+    "efectos": {
+      "habitantes": 2,
+      "igualdad": 2,
+      "confianza": 2
+    },
+    "porque": "La educación es la inversión con el retorno más lento y más seguro.",
+    "tipo": "bueno"
+  },
+  "v_inventora_ida": {
+    "icono": "⚙️",
+    "titulo": "El invento que se fue",
+    "texto": "El invento de la inventora hizo ricos a los dueños de una fábrica en el Valle. Ella sigue pobre y el pueblo no ganó nada.",
+    "efectos": {
+      "artesanos": -3,
+      "igualdad": -2
+    },
+    "porque": "Cuando la innovación no se protege ni se apoya en casa, otros cosechan lo que aquí se sembró."
+  },
+  "v_voluntarios_barrio": {
+    "icono": "🩺",
+    "titulo": "El barrio que aprendió a cuidarse",
+    "texto": "En el barrio donde trabajaron los voluntarios ahora hay promotoras de salud y un comité que organiza el aseo.",
+    "efectos": {
+      "igualdad": 2,
+      "habitantes": 2,
+      "campesinos": 2
+    },
+    "porque": "Ayudar a los que menos tienen deja capacidades, no solo servicios.",
+    "tipo": "bueno"
+  },
+  "v_cafe_intermediario": {
+    "icono": "☕",
+    "titulo": "El premio quedó en otras manos",
+    "texto": "El comprador que pagó bien por el café premiado ahora fija el precio de toda la cosecha. Los campesinos venden barato a un solo comprador.",
+    "efectos": {
+      "campesinos": -4,
+      "igualdad": -2
+    },
+    "porque": "Sin organización, el pequeño productor queda a merced del único comprador."
+  },
+  "v_robots_tecnicos": {
+    "icono": "🔧",
+    "titulo": "Los que repararon las máquinas",
+    "texto": "Los obreros que se capacitaron arreglan hoy las máquinas de toda la región. Ganan más que antes.",
+    "efectos": {
+      "artesanos": 4,
+      "oro": 15
+    },
+    "porque": "La tecnología destruye unos empleos y crea otros; la capacitación decide quién pasa al otro lado.",
+    "tipo": "bueno"
+  },
+  "v_robots_barrio": {
+    "icono": "🚪",
+    "titulo": "El barrio de los despedidos",
+    "texto": "Los obreros que despidieron las máquinas no encontraron otro trabajo. Su barrio se llenó de ventas en la calle y de muchachos sin oficio.",
+    "efectos": {
+      "artesanos": -4,
+      "igualdad": -3,
+      "confianza": -2
+    },
+    "porque": "El mercado se acomoda, pero no siempre a tiempo para las personas."
+  },
+  "v_silencio": {
+    "icono": "🕯️",
+    "titulo": "Lo que no se nombró",
+    "texto": "Los nietos de las víctimas preguntan por qué nadie habla de lo que pasó. Pintan los nombres en una pared de la plaza, sin permiso.",
+    "efectos": {
+      "confianza": -3,
+      "igualdad": -1
+    },
+    "porque": "El silencio sobre el dolor no lo borra: lo hereda la siguiente generación."
+  },
+  "v_turismo_vendido": {
+    "icono": "🎪",
+    "titulo": "La fiesta que ya no es nuestra",
+    "texto": "La empresa que compró los derechos cambió la fiesta: ahora hay artistas de afuera y boletas caras. Los del pueblo la miran por televisión.",
+    "efectos": {
+      "animo": -3,
+      "artesanos": -2
+    },
+    "porque": "Cuando la cultura se vende entera, la comunidad deja de reconocerse en ella."
   }
 }

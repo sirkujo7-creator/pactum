@@ -28,6 +28,7 @@ function opcion(o, donde) {
   return sinVacios({
     l: o.texto, fx: efectos(o.efectos, donde), f: o.filosofia || null, why: o.porque,
     later: o.despues ? (o.despues.probabilidad === undefined ? [o.despues.anios, o.despues.id] : [o.despues.anios, o.despues.id, o.despues.probabilidad]) : undefined,
+    laterA: o.despuesA ? [o.despuesA.anios, o.despuesA.id, o.despuesA.probabilidad ?? 1] : undefined, // decisiones comunes que vuelven: solo en acuarela
     vista: o.vista, vistaA: o.vistaMapa, promesa: o.promesa, ex: o.aQuien, fuerza: o.fuerza, huella: o.huella, colonos: o.colonos,
     riesgo: o.riesgo ? { p: o.riesgo.probabilidad, t: o.riesgo.texto, fx: efectos(o.riesgo.efectos, `${donde} (riesgo)`) } : undefined
   });
