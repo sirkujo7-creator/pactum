@@ -139,8 +139,8 @@
       "icono": "🧺",
       "umbral": 3,
       "condicion": {
-        "habitantes": 60,
-        "desempleo": 0.12
+        "habitantes": 50,
+        "desempleo": 0.08
       },
       "aparece": "🧺 La plaza se llena de ventas en la calle: quien no encuentra trabajo vende fruta, dulces o minutos.",
       "titulo": "Las ventas en la calle",
