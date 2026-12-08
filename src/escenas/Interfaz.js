@@ -79,6 +79,20 @@ const PESTANAS = {
   mundo: [['carta', '🗺️ Carta', ['m-carta']], ['vecinos', '🏘️ Vecinos', ['so-vecinos']], ['noticias', '📰 Noticias', ['m-noticias']]],
   cronica: [['resumen', '📈 Resumen', ['c-identidad', 'c-graficas', 'c-legado']], ['cartas', '✉️ Cartas', ['c-album']], ['memoria', '🕯️ Memoria', ['c-comision', 'c-lugares', 'c-maravillas']], ['epoca', '🌍 Época', ['c-contexto', 'c-almanaque']], ['registro', '📜 Registro', ['c-log']]]
 };
+// Menos lectura obligatoria (pedido de Juan): las explicaciones largas («Lo que enseña», «Para pensar»…) quedan
+// plegadas detrás de su título; se abren solo si el jugador quiere leer. También el «Saber más» de construir.
+function plegarLecturas(raiz) {
+  if (!raiz) return;
+  for (const d of raiz.querySelectorAll('div.phil')) {
+    const b = d.querySelector(':scope > b'); if (!b) continue;
+    const det = document.createElement('details'); det.className = 'phil mas';
+    const sum = document.createElement('summary'); sum.innerHTML = `${b.innerHTML} <span class="mas-v">· leer</span>`; det.appendChild(sum);
+    b.remove(); const br = d.firstChild && d.firstChild.nodeName === 'BR' ? d.firstChild : null; if (br) br.remove();
+    const cuerpo = document.createElement('div'); while (d.firstChild) cuerpo.appendChild(d.firstChild); det.appendChild(cuerpo);
+    d.replaceWith(det);
+  }
+}
+const saberMas = html => `<details class="mas saber"><summary>ℹ️ Saber más</summary><div>${html}</div></details>`;
 export class Interfaz {
   constructor(mapa) {
     this.mapa = mapa;
@@ -329,8 +343,9 @@ export class Interfaz {
     if (k === 'calle' || k === 'quitarCalle') {
       const T = C.CALLES.textos, E = C.CALLES.eras[eraCalle(S)], tr = this.mapa.trazoCalle, pre = this.mapa.presupuestoCalle();
       const paso = k === 'quitarCalle' ? T.quitarAyuda : pre ? '' : tr ? T.destino : T.inicio;
-      const partes = [el('div', { html: `<b>${k === 'calle' ? E.nombre : T.quitar}.</b> ${k === 'calle' && !tr ? `${T.ayuda} <span class="prev small">${T.efectos} Mantenimiento: ${C.CALLES.eras[eraCalle(S)].mantenimiento.toLocaleString('es-CO')} de oro por tramo al año.</span>` : ''}` })];
+      const partes = [el('div', { html: `<b>${k === 'calle' ? E.nombre : T.quitar}.</b>` })];
       if (paso) partes.push(el('div', { class: 'prev', text: paso }));
+      if (k === 'calle' && !tr) partes.push(el('div', { html: saberMas(`${T.ayuda}<br>${T.efectos} Mantenimiento: ${C.CALLES.eras[eraCalle(S)].mantenimiento.toLocaleString('es-CO')} de oro por tramo al año.`) }));
       if (pre) {
         partes.push(el('div', { class: 'prev', html: `${pre.tramos} tramo${pre.tramos === 1 ? '' : 's'} nuevo${pre.tramos === 1 ? '' : 's'}${pre.puentes ? ` y ${pre.puentes} puente${pre.puentes > 1 ? 's' : ''}` : ''}: <b>${pre.oro} de oro</b>.${pre.montana ? (pre.tunel ? ` ${pre.montana} tramo${pre.montana === 1 ? '' : 's'} por túnel: no se tapan con derrumbes.` : ` ${pre.montana} tramo${pre.montana === 1 ? '' : 's'} en la montaña (cuestan el doble y con las lluvias se pueden tapar).`) : ''}${pre.ambiente ? ` Cruza el bosque: −${pre.ambiente.toLocaleString('es-CO')} de ambiente.` : ''}${pre.oro > S.gold ? ` <span class="neg">${T.sinOro}</span>` : ''}` }));
         if (pre.montana && tunelPosible(S)) partes.push(el('label', { class: 'prev small', style: 'display:flex;gap:6px;align-items:center' }, [el('input', { type: 'checkbox', ...(tr.tunel ? { checked: '' } : {}), on: { change: e => { tr.tunel = e.target.checked; this.render(); } } }), el('span', { text: '⛰️ ' + C.CALLES.tunel.ayuda })]));
@@ -348,7 +363,7 @@ export class Interfaz {
         const paga = v.anios > 1 ? `Cuesta ${v.costo} de oro en ${v.anios} pagos de ${v.cuota}, uno por año; presta servicio al terminar.` : v.anios === 1 ? `Cuesta ${v.costo} de oro; tarda un año y presta servicio al terminar.` : `Cuesta ${v.costo} de oro.`;
         prev = `<span class="prev">${paga} ${v.anios ? 'Cuando esté lista' : 'Si la construyes'}:</span>${this.efectos(v)}<span class="prev small">Toca una casilla marcada.</span>`;
       }
-      this.hint.innerHTML = `<b>${this.nombre(k)}.</b> ${this.descripcion(k)} ${prev}`;
+      this.hint.innerHTML = `<b>${this.nombre(k)}.</b> ${prev}${saberMas(this.descripcion(k))}`;
     } else this.hint.textContent = 'Elige una obra para construir, o toca una casilla para ver su ficha.';
     this.bSoltar.hidden = !k;
     this.bDeshacer.hidden = !S.undo.length || S.over;
@@ -1090,6 +1105,7 @@ export class Interfaz {
     this.cerrarFicha();
     this.card.classList.remove('periodico', 'carta'); this.velo.classList.remove('con-periodico');
     this.card.innerHTML = html;
+    plegarLecturas(this.card);
     this.velo.hidden = false;
     this.tarjetaCerrable = cerrable;
     const f = this.card.querySelector('button'); if (f) f.focus({ preventScroll: true });
@@ -1935,6 +1951,7 @@ export class Interfaz {
   // Reparte las secciones ya pintadas de una pantalla en pestañas según PESTANAS; lo que no está en la tabla va a la
   // primera. Los botones de cada sección siguen funcionando: solo se mueven de lugar.
   organizar(raiz, hoja) {
+    plegarLecturas(raiz);
     const G = PESTANAS[hoja]; if (!G || !raiz) return;
     const de = n => { const id = n.dataset && n.dataset.pl; if (!id) return 0; const k = G.findIndex(g => g[2].some(p => p.endsWith('-') ? id.startsWith(p) : id === p)); return k < 0 ? 0 : k; };
     const panes = G.map(() => []);
