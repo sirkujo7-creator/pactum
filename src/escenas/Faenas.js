@@ -5,6 +5,9 @@
 //    intensiva sale un leñador más. Si ya no quedan árboles cerca, se quedan aserrando en la obra.
 //  · cantera y mina: uno pica la roca (con polvo a cada golpe) y otro carga los bultos hasta la pila de piedra o de
 //    mineral junto a la obra, que crece.
+//  · fincas: un recolector cosecha entre los surcos y lleva la cosecha (bultos de café, racimos, canastos) a la pila
+//    de costales al borde de la finca.
+//  · obras en construcción: un obrero martilla en el andamio y otro sube tablas desde el material.
 // Los árboles cortados se quedan cortados hasta que el mapa se repinta (la lógica del año ralea el bosque en tala.js).
 // Solo dibujo: no cambia la lógica. Con «reducir movimiento» la cuadrilla queda quieta en la obra.
 import { P, alturaEn } from '../arte/iso.js';
@@ -14,8 +17,9 @@ import { lienzo } from '../arte/acuarela.js';
 import { reducirMovimiento } from './pantalla.js';
 import { ACCIONES, ritmo, TAM_GENTE, CARGAS_ESPALDA } from '../arte/gente.js';
 
-const E = 3, VEL = .32, MAX = 24;
+const E = 3, VEL = .32, MAX = 34;
 export const FAENA = new Set(['aserradero', 'cantera', 'mina']);
+const FINCA = x => (x.b === 'cultivo' && x.cv !== 'ganaderia') || x.b === 'cafetal';
 const GRANDE = /^(arbol|mango|saman|ceiba|guayacan|ocobo|cambulo|yarumo|arbolNiebla|guadua)/;
 
 // Pilas que crecen junto a la obra: 0 a 5 troncos, piedras o mineral.
@@ -37,6 +41,7 @@ function hornear(tx) {
   for (let n = 1; n <= 5; n++) {
     pila('pilaTroncos', n, (g, n) => { for (let k = 0; k < n; k++) { const [x, y] = POS[k]; tronco(g, x * .8, y - (k >= 3 ? 2.6 : 0), 9 + (k % 2) * 2); } });
     pila('pilaPiedra', n, (g, n) => { for (let k = 0; k < n * 2; k++) { const [x, y] = POS[k % 5]; piedra(g, x + (k > 4 ? 1.5 : 0), y - (k > 4 ? 2.2 : 0), 2.2 + (k % 3) * .4, ['#A9A294', '#8E877A', '#B8B0A0'][k % 3]); } });
+    pila('pilaCostales', n, (g, n) => { for (let k = 0; k < n; k++) { const [x, y] = POS[k]; const yy = y - (k >= 3 ? 2.4 : 0); g.fillStyle = 'rgba(30,25,20,.22)'; g.beginPath(); g.ellipse(x + .8, yy + 1.4, 3.2, 1.1, 0, 0, 7); g.fill(); g.fillStyle = '#C9B48A'; g.beginPath(); g.ellipse(x, yy, 3, 2.1, -.2, 0, 7); g.fill(); g.fillStyle = 'rgba(255,250,230,.4)'; g.beginPath(); g.ellipse(x - .9, yy - .8, 1.4, .8, -.2, 0, 7); g.fill(); g.strokeStyle = 'rgba(90,70,40,.6)'; g.lineWidth = .35; g.beginPath(); g.moveTo(x + 1.8, yy - 1.4); g.lineTo(x + 2.6, yy - 2.2); g.stroke(); } });
     pila('pilaMineral', n, (g, n) => { for (let k = 0; k < n * 2; k++) { const [x, y] = POS[k % 5]; piedra(g, x + (k > 4 ? 1.5 : 0), y - (k > 4 ? 2.2 : 0), 2 + (k % 3) * .4, ['#6E5A44', '#5A4A3A', '#7E6A4E'][k % 3]); if (k % 3 === 0) { g.fillStyle = '#E8C35A'; g.beginPath(); g.arc(x - .5, y - 1.2, .45, 0, 7); g.fill(); } } });
   }
 }
@@ -55,24 +60,36 @@ export class Faenas {
   actualizar() {
     const { S, pob } = this.scene; if (!pob || !pob.H) return;
     const N = this.scene.T.N, fac = factorTrabajo(S), ropa = pob.ropa || '';
-    const obras = []; S.map.forEach((x, i) => { if (FAENA.has(x.b) && !x.ob && !(this.scene.abandonadas && this.scene.abandonadas().has(i))) obras.push(i); });
-    const con = fac < .25 ? [] : obras.slice(0, Math.max(0, Math.round(obras.length * Math.min(1, fac))));
-    const firma = con.map(i => i + S.map[i].b + (S.map[i].b === 'aserradero' ? modoTala(S.map[i]) : '')).join(',') + '|' + ropa;
+    const aband = i => this.scene.abandonadas && this.scene.abandonadas().has(i);
+    const obras = [], fincas = [], enObra = [];
+    S.map.forEach((x, i) => { if (aband(i)) return; if (x.ob) { if (!x.ob.det && x.pt === undefined) enObra.push(i); } else if (FAENA.has(x.b)) obras.push(i); else if (FINCA(x)) fincas.push(i); });
+    const pz = S.map.findIndex(x => x.b === 'fundacion'), dpz = i => pz < 0 ? 0 : Math.hypot(Math.floor(i / N) - Math.floor(pz / N), i % N - pz % N);
+    fincas.sort((a, b) => dpz(a) - dpz(b));
+    const parte = L => fac < .25 ? [] : L.slice(0, Math.max(0, Math.round(L.length * Math.min(1, fac)))); // solo donde hay brazos de verdad
+    const con = [...enObra.slice(0, 4), ...parte(obras), ...parte(fincas).slice(0, 8)];
+    const firma = con.map(i => i + (S.map[i].b || '') + (S.map[i].ob ? 'o' : '') + (S.map[i].b === 'aserradero' ? modoTala(S.map[i]) : '')).join(',') + '|' + ropa;
     if (firma === this.firma) return; this.firma = firma;
     this.quitar();
     for (const i of con) {
-      const x = S.map[i], r0 = Math.floor(i / N), c0 = i % N, pila = { i, n: 1 + (i % 3), k: x.b === 'aserradero' ? 'pilaTroncos' : x.b === 'mina' ? 'pilaMineral' : 'pilaPiedra', r: r0 + .97, c: c0 + .26, gasta: 0 };
-      pila.img = this.scene.add.image(0, 0, pila.k + pila.n).setOrigin(.5, 17 / 22).setScale(1 / E);
-      const pp = P(pila.r, pila.c, alturaEn(this.scene.T, pila.r, pila.c)); pila.img.setPosition(pp[0], pp[1]).setDepth(pila.r + pila.c + .3);
-      this.pilas.push(pila);
-      const lista = x.b === 'aserradero' ? Array(modoTala(x) === 'intensiva' ? 3 : 2).fill('lenador') : ['picador', 'cargador'];
+      const x = S.map[i], r0 = Math.floor(i / N), c0 = i % N, finca = !x.ob && FINCA(x);
+      let pila = null;
+      if (!x.ob) {
+        pila = { i, n: 1 + (i % 3), k: x.b === 'aserradero' ? 'pilaTroncos' : x.b === 'mina' ? 'pilaMineral' : finca ? 'pilaCostales' : 'pilaPiedra', r: r0 + .97, c: c0 + (finca ? .9 : .26), gasta: 0 };
+        pila.img = this.scene.add.image(0, 0, pila.k + pila.n).setOrigin(.5, 17 / 22).setScale(1 / E);
+        const pp = P(pila.r, pila.c, alturaEn(this.scene.T, pila.r, pila.c)); pila.img.setPosition(pp[0], pp[1]).setDepth(pila.r + pila.c + .3);
+        this.pilas.push(pila);
+      } else pila = { i, r: r0 + .95, c: c0 + .85, n: 0, k: null, material: true }; // el material de la obra (ya dibujado por Mapa)
+      const lista = x.ob ? ['obrero', 'subeTablas'] : x.b === 'aserradero' ? Array(modoTala(x) === 'intensiva' ? 3 : 2).fill('lenador') : finca ? ['recolector'] : ['picador', 'cargador'];
       lista.forEach((rol, k) => {
         if (this.gente.length >= MAX) return;
-        const tipo = 'artesano', vi = (i + k) % 3, f = `${tipo}${ropa}_${vi}_1_0`, m = pob.H.marcos[f]; if (!m) return;
+        const tipo = rol === 'recolector' ? 'campesino' : 'artesano', vi = (i + k) % 3, f = `${tipo}${ropa}_${vi}_1_0`, m = pob.H.marcos[f]; if (!m) return;
         const img = this.scene.add.image(0, 0, 'personas', f).setOrigin(m.ax / m.w, m.ay / m.h).setScale(TAM_GENTE / pob.H.escala);
         const casa = { r: r0 + .86, c: c0 + .5 + (k - .5) * .22 };
         const w = { img, rol, tipo, vi, ropa, i, pila, casa, r: casa.r, c: casa.c, estado: 'espera', espera: .6 + k * 2.2, fase: (i * 1.3 + k) % 5, voltear: false, frente: 1 };
         if (rol === 'picador') { w.casa = { r: r0 + .62, c: c0 + .86 }; w.r = w.casa.r; w.c = w.casa.c; w.estado = 'picar'; w.voltear = true; }
+        if (rol === 'obrero') { w.casa = { r: r0 + .8, c: c0 + .35 }; w.r = w.casa.r; w.c = w.casa.c; w.estado = 'martillar'; }
+        if (rol === 'subeTablas') { w.casa = { r: r0 + .82, c: c0 + .62 }; w.r = pila.r; w.c = pila.c; w.estado = 'espera'; w.espera = 1 + k; }
+        if (rol === 'recolector') { w.finca = { r0, c0 }; w.r = r0 + .5; w.c = c0 + .5; w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; w.cosecha = x.b === 'cafetal' ? 'bulto' : x.cv === 'platano' ? 'racimo' : 'canasto'; }
         this.gente.push(w);
       });
     }
@@ -101,11 +118,23 @@ export class Faenas {
   update(dt) {
     if (!this.gente.length) return;
     this.t += dt; const quieto = reducirMovimiento(), sc = this.scene;
-    for (const p of this.pilas) { p.gasta += dt; if (p.gasta > 26 && p.n > 1) { p.gasta = 0; p.n--; p.img.setTexture(p.k + p.n); } } // la obra va usando lo apilado
+    for (const p of this.pilas) { p.gasta += dt * (p.k === 'pilaCostales' ? 1.6 : 1); if (p.gasta > 26 && p.n > 1) { p.gasta = 0; p.n--; p.img.setTexture(p.k + p.n); } } // la obra va usando lo apilado
     for (const w of this.gente) {
       w.andando = false; let accion = null;
       if (quieto) { this.dibujar(w, w.rol === 'lenador' ? 'aserrar' : null); continue; }
       if (w.rol === 'picador') { accion = 'picar'; this.polvo(w); }
+      else if (w.rol === 'obrero') accion = 'martillar';
+      else if (w.rol === 'subeTablas') { // va al material, alza unas tablas y las lleva al andamio
+        if (w.estado === 'espera') { accion = 'esperar'; if ((w.espera -= dt) <= 0) w.estado = 'ir'; }
+        else if (w.estado === 'ir') { if (this.caminar(w, { r: w.pila.r, c: w.pila.c }, dt)) { w.estado = 'alzar'; w.espera = 1.2; } }
+        else if (w.estado === 'alzar') { accion = 'cargar'; if ((w.espera -= dt) <= 0) { this.cargar(w, 'tablas'); w.estado = 'llevar'; } }
+        else if (w.estado === 'llevar') { if (this.caminar(w, w.casa, dt)) { if (w.carga) w.carga.setVisible(false); w.estado = 'espera'; w.espera = 1.5 + Math.random() * 2; } }
+      } else if (w.rol === 'recolector') { // cosecha entre los surcos, llena y lleva la cosecha a la pila
+        const F = w.finca;
+        if (w.estado === 'cosechar') { accion = 'cosechar'; if ((w.espera -= dt) <= 0) { if ((w.idas = (w.idas || 0) + 1) % 3 === 0) { this.cargar(w, w.cosecha); w.estado = 'llevar'; } else { w.meta = { r: F.r0 + .2 + Math.random() * .6, c: F.c0 + .2 + Math.random() * .6 }; w.estado = 'surco'; } } }
+        else if (w.estado === 'surco') { if (this.caminar(w, w.meta, dt)) { w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; } }
+        else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.meta = { r: F.r0 + .3 + Math.random() * .4, c: F.c0 + .3 + Math.random() * .4 }; w.estado = 'surco'; } }
+      }
       else if (w.rol === 'cargador') {
         if (w.estado === 'espera') { if ((w.espera -= dt) <= 0) w.estado = 'ir'; accion = 'esperar'; }
         else if (w.estado === 'ir') { if (this.caminar(w, { r: w.casa.r - .2, c: w.casa.c + .3 }, dt)) { w.estado = 'cargar'; w.espera = 1.4; } }
@@ -148,9 +177,9 @@ export class Faenas {
     const pob = this.scene.pob, C = pob.C; if (!C || !C.marcos[k]) return;
     if (!w.carga) w.carga = this.scene.add.image(0, 0, 'cargas', k);
     const m = C.marcos[k]; w.carga.setFrame(k).setOrigin(m.ax / m.w, m.ay / m.h).setScale(TAM_GENTE / C.escala).setVisible(true); w.cargaK = k;
-    if (w.rol === 'cargador' && w.carga) w.carga.setTint(this.scene.S.map[w.i].b === 'mina' ? 0x8A7458 : 0xB8B2A6);
+    if (w.rol === 'cargador' && w.carga && this.scene.S.map[w.i].b) w.carga.setTint(this.scene.S.map[w.i].b === 'mina' ? 0x8A7458 : 0xB8B2A6);
   }
-  descargar(w) { if (w.carga) w.carga.setVisible(false); const p = w.pila; if (p.n < 5) { p.n++; p.img.setTexture(p.k + p.n); } p.gasta = 0; }
+  descargar(w) { if (w.carga) w.carga.setVisible(false); const p = w.pila; if (p.k && p.n < 5) { p.n++; p.img.setTexture(p.k + p.n); } p.gasta = 0; }
   // Polvo de la roca a cada golpe del pico.
   polvo(w) {
     const g = ritmo(this.t + w.fase, 1.9); if (g > .12 || w.ultimo === Math.floor(this.t + w.fase)) return; w.ultimo = Math.floor(this.t + w.fase);
@@ -163,7 +192,7 @@ export class Faenas {
     const sc = this.scene, pob = sc.pob, A = pob.A, T = sc.T, p = P(w.r, w.c, alturaEn(T, w.r, w.c));
     const N = accion && ACCIONES[w.tipo] && ACCIONES[w.tipo][accion];
     let clave = null;
-    if (N && A && sc.textures.exists('acciones')) { const ph = ritmo(this.t + w.fase, accion === 'aserrar' ? 1.6 : 1.9), n = Math.min(N - 1, Math.floor(ph * N)); clave = `${w.tipo}_${w.vi}_${accion}_${n}`; if (!A.marcos[clave]) clave = null; }
+    if (N && A && sc.textures.exists('acciones')) { const ph = accion === 'cosechar' ? ((this.t * .7 + w.fase) % 1) : ritmo(this.t + w.fase, accion === 'aserrar' ? 1.6 : 1.9), n = Math.min(N - 1, Math.floor(ph * N)); clave = `${w.tipo}_${w.vi}_${accion}_${n}`; if (!A.marcos[clave]) clave = null; }
     if (clave) { if (w.tex !== 'a') { w.img.setTexture('acciones'); w.tex = 'a'; } w.img.setFrame(clave); }
     else { if (w.tex === 'a') { w.img.setTexture('personas'); w.tex = 'p'; } const f = `${w.tipo}${w.ropa}_${w.vi}_${w.frente}_${w.andando ? Math.floor(w.paso || 0) % 4 : 0}`; if (pob.H.marcos[f]) w.img.setFrame(f); }
     w.img.setPosition(p[0], p[1]).setFlipX(!!w.voltear).setDepth(w.r + w.c + .02);

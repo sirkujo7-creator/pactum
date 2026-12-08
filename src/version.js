@@ -1,3 +1,3 @@
 // Versión visible del juego. Al publicar, cambiarla también en sw.js (CACHE).
-export const VERSION = '0.179.0';
-export const PASO = 'Faenas que se ven: leñadores, canteros y mineros';
+export const VERSION = '0.180.0';
+export const PASO = 'Cosecha en las fincas y obreros en las obras';
