@@ -33,6 +33,7 @@ import { Patrullas } from './Patrullas.js';
 import { Conflicto } from './Conflicto.js';
 import { Guerra } from './Guerra.js';
 import { Mitin } from './Mitin.js';
+import { Faenas } from './Faenas.js';
 import { Oficios } from './Oficios.js';
 import { Mobiliario } from './Mobiliario.js';
 import { Sonido } from './sonido.js';
@@ -44,8 +45,8 @@ const ZOOM_MAX = 2.6; // más cerca, el terreno pintado se vería pixelado
 // Pedido de Juan (12 de octubre): cada edificio ocupa el 82% de su casilla, así queda aire (solar, patio, suelo)
 // entre uno y otro y es más fácil tocar la casilla correcta; la cámara arranca un poco más cerca para compensar.
 // Las fincas, el cafetal, el parque y la plaza de fundación son suelo y siguen llenando la casilla.
-// El aserradero no abre claro (pedido de Juan: «necesita árboles cerca»); la cantera, la mina y las fincas tampoco.
-const CLARO = new Set(['casa', 'mercado', 'escuela', 'hospital', 'taller', 'agora', 'banco', 'universidad', 'molino', 'estudio', 'puerto', 'fundacion', 'cementerio', 'iglesia', 'teatro', 'biblioteca', 'cuartel', 'policia', 'estadio', 'cancha', 'museo']);
+// El aserradero no abre claro (pedido de Juan: «necesita árboles cerca»); la cantera y la mina sí (la roca a cielo abierto tumba el monte).
+const CLARO = new Set(['casa', 'mercado', 'escuela', 'hospital', 'taller', 'agora', 'banco', 'universidad', 'molino', 'estudio', 'cantera', 'mina', 'puerto', 'fundacion', 'cementerio', 'iglesia', 'teatro', 'biblioteca', 'cuartel', 'policia', 'estadio', 'cancha', 'museo']);
 const ARBOL_GRANDE = new Set(['arbol', 'mango', 'saman', 'ceiba', 'guayacan', 'ocobo', 'cambulo', 'yarumo', 'arbolNiebla', 'palma', 'guadua']);
 const ESP = .82, A_SUELO = new Set(['cultivo', 'cafetal', 'parque', 'fundacion']);
 const PROF_FONDO = -3000, PROF_TERRENO = -2000, PROF_BRILLO = -900, PROF_POSIBLES = -850, PROF_MARCA = -800, PROF_NIEBLA = 50000;
@@ -134,6 +135,7 @@ export class Mapa extends Phaser.Scene {
     this.frente = new Guerra(this); // la guerra con un vecino: frente, fogonazos, huida y heridos
     this.mitin = new Mitin(this); // el mitin de la oposición en la plaza
     this.oficios = new Oficios(this); // trabajadores con su oficio
+    this.faenas = new Faenas(this); // leñadores, canteros y mineros que sacan el recurso y lo apilan (Age of Empires)
     this.mob = new Mobiliario(this); // bancas, carrito, tienda, dominó, tejo, pozo, huertas, columpio, mulas y palomas
     this.efectos.actualizar(); this.efectos.humoIncendio();
     this.posibles = this.add.graphics().setDepth(PROF_POSIBLES);
@@ -213,7 +215,8 @@ export class Mapa extends Phaser.Scene {
     // El bosque joven crece poco a poco durante sus primeros años.
     const edad = x.t === 'bosque' && x.nb ? this.S.year - x.nb : 9, crece = edad <= 1 ? .55 : edad === 2 ? .8 : 1;
     // Las vacas y garzas las mueve Vida.js; los árboles guardan cuánto se mecen.
-    this.plantas[i] = lista.map(o => { const im = this.figura('naturaleza', o.k + (o.v || ''), o.r, o.c, this.T.hf(o.r, o.c), o.s * crece).setData('arbol', Vida.vaiven(o.k)); if (o.tn) im.setTint(o.tn); return im; }); // cada árbol con su versión y su tono
+    if (this.faenas) this.faenas.replantado(i);
+    this.plantas[i] = lista.map(o => { const im = this.figura('naturaleza', o.k + (o.v || ''), o.r, o.c, this.T.hf(o.r, o.c), o.s * crece).setData('arbol', Vida.vaiven(o.k)).setData('rc', [o.r, o.c]).setData('casilla', i); if (o.tn) im.setTint(o.tn); return im; }); // cada árbol con su versión y su tono
   }
   // Claro alrededor del pueblo (paso 2 de la fase visual): junto a una obra de pie no crecen árboles grandes (la
   // gente los tumbó para hacer su casa); quedan arbustos, plátanos y matas.
@@ -685,6 +688,7 @@ export class Mapa extends Phaser.Scene {
     if (this.redes && this.redes.firmaActual() !== this.redes.firma) this.redes.poner(); // obras o caminos nuevos: la red crece
     if (this.cicatrices) this.cicatrices.revisar();
     if (this.oficios) this.oficios.actualizar();
+    if (this.faenas) this.faenas.actualizar();
     if (this.mob) this.mob.actualizar();
     { const f = ['palomas', 'basurero', 'perros', 'ventas', 'humo', 'ratas'].map(k => problemaVisible(this.S, k) ? 1 : 0).join('') + sitioDe(this.S, 'basurero'); if (f !== this.firmaProb) { if (this.firmaProb !== undefined && this.vida) this.vida.poner(); this.firmaProb = f; } } // problemas que aparecen o se van: gallinazos y perros
     this.dibujarCobertura();
@@ -763,6 +767,7 @@ export class Mapa extends Phaser.Scene {
     this.frente.update(Math.min(.05, delta / 1000));
     this.mitin.update(Math.min(.05, delta / 1000));
     this.oficios.update(Math.min(.05, delta / 1000));
+    this.faenas.update(Math.min(.05, delta / 1000));
     this.mob.update(Math.min(.05, delta / 1000));
     if (this.vivas) this.vivas.update(Math.min(.05, delta / 1000), this.pob.nocheF || 0);
     this.cine.update(Math.min(.05, delta / 1000));
