@@ -44,7 +44,8 @@ const ZOOM_MAX = 2.6; // más cerca, el terreno pintado se vería pixelado
 // Pedido de Juan (12 de octubre): cada edificio ocupa el 82% de su casilla, así queda aire (solar, patio, suelo)
 // entre uno y otro y es más fácil tocar la casilla correcta; la cámara arranca un poco más cerca para compensar.
 // Las fincas, el cafetal, el parque y la plaza de fundación son suelo y siguen llenando la casilla.
-const CLARO = new Set(['casa', 'mercado', 'escuela', 'hospital', 'taller', 'agora', 'banco', 'universidad', 'molino', 'aserradero', 'estudio', 'puerto', 'fundacion', 'cementerio', 'iglesia', 'teatro', 'biblioteca', 'cuartel', 'policia', 'estadio', 'cancha', 'museo']);
+// El aserradero no abre claro (pedido de Juan: «necesita árboles cerca»); la cantera, la mina y las fincas tampoco.
+const CLARO = new Set(['casa', 'mercado', 'escuela', 'hospital', 'taller', 'agora', 'banco', 'universidad', 'molino', 'estudio', 'puerto', 'fundacion', 'cementerio', 'iglesia', 'teatro', 'biblioteca', 'cuartel', 'policia', 'estadio', 'cancha', 'museo']);
 const ARBOL_GRANDE = new Set(['arbol', 'mango', 'saman', 'ceiba', 'guayacan', 'ocobo', 'cambulo', 'yarumo', 'arbolNiebla', 'palma', 'guadua']);
 const ESP = .82, A_SUELO = new Set(['cultivo', 'cafetal', 'parque', 'fundacion']);
 const PROF_FONDO = -3000, PROF_TERRENO = -2000, PROF_BRILLO = -900, PROF_POSIBLES = -850, PROF_MARCA = -800, PROF_NIEBLA = 50000;
