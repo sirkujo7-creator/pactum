@@ -92,7 +92,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_festival_fama",
-          "probabilidad": 0.6
+          "probabilidad": 0.36
         }
       },
       {
@@ -199,7 +199,7 @@
         "despuesA": {
           "anios": 7,
           "id": "v_sequia_confianza",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -401,7 +401,7 @@
         "despuesA": {
           "anios": 9,
           "id": "v_plaga_control",
-          "probabilidad": 0.6
+          "probabilidad": 0.36
         }
       },
       {
@@ -645,7 +645,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_huelga_pacto",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -706,7 +706,7 @@
         "despuesA": {
           "anios": 10,
           "id": "v_rio_limpio",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -829,7 +829,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_salud_confianza",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -933,7 +933,7 @@
         "despuesA": {
           "anios": 9,
           "id": "v_elite_pacto",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       }
     ]
@@ -1182,7 +1182,7 @@
         "despuesA": {
           "anios": 9,
           "id": "v_alianza_ayuda",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -1262,7 +1262,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_consulta_cultura",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       }
     ]
@@ -1430,7 +1430,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_ayuda_respeto",
-          "probabilidad": 0.4
+          "probabilidad": 0.24
         }
       },
       {
@@ -1469,7 +1469,7 @@
         "despuesA": {
           "anios": 10,
           "id": "v_reubicar_salvo",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -1561,7 +1561,7 @@
         "despuesA": {
           "anios": 10,
           "id": "v_semillas_saber",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       }
     ]
@@ -1649,7 +1649,7 @@
         "despuesA": {
           "anios": 6,
           "id": "v_granero_salva",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -1725,7 +1725,7 @@
         "despuesA": {
           "anios": 10,
           "id": "v_viajeros_familias",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       }
     ]
@@ -1763,7 +1763,7 @@
         "despuesA": {
           "anios": 12,
           "id": "v_minga_bosque",
-          "probabilidad": 0.6
+          "probabilidad": 0.36
         }
       },
       {
@@ -1845,7 +1845,7 @@
         "despuesA": {
           "anios": 10,
           "id": "v_paisano_beca",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -1950,7 +1950,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_voluntarios_barrio",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
@@ -4548,7 +4548,7 @@
         "despuesA": {
           "anios": 8,
           "id": "v_robots_tecnicos",
-          "probabilidad": 0.5
+          "probabilidad": 0.3
         }
       },
       {
