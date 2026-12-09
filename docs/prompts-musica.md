@@ -1,5 +1,7 @@
 # Música del juego: indicaciones para generarla (Suno, Udio u otra herramienta)
 
+**Estado (0.184.0):** las seis piezas ya existen, compuestas y grabadas por Claude con `herramientas/componer-musica.py` e instrumentos reales de dominio público (ver `src/musica/LEEME.txt`). Estas indicaciones quedan por si Juan quiere reemplazar alguna por una hecha con IA.
+
 Referencia de Juan: «Experience» de Ludovico Einaudi. Las herramientas no aceptan nombres de artistas, así que se describe el estilo: piano minimalista con arpegios que se repiten, cuerdas que crecen poco a poco y un clímax emotivo que vuelve a la calma. Cada época le suma un instrumento o un ritmo del Tolima, sin perder ese estilo.
 
 **Para todas:** instrumental (sin voz), de 2 a 3 minutos, que el final se pueda unir con el principio (para repetirla sin corte), MP3. Guarda cada archivo con su nombre exacto y pásamelo:
