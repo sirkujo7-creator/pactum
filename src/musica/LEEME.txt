@@ -1,1 +1,13 @@
-Aquí van las pistas de música por época (fundacion.mp3, cafe.mp3, violencia.mp3, modernizacion.mp3, paz.mp3, digital.mp3). Ver docs/prompts-musica.md.
+Música por época (fundacion, cafe, violencia, modernizacion, paz, digital).
+
+Compuesta y grabada con herramientas/componer-musica.py: piano con arpegios que se repiten, cuerdas que crecen
+hasta un clímax y vuelven a la calma (referencia de Juan: «Experience» de Einaudi), con un color de cada época
+(flauta, arpa, guitarra como tiple, ritmos de bambuco y pasillo).
+
+Instrumentos: grabaciones reales de dominio público.
+- Piano, violín, contrabajo, arpa y flauta: Versilian Studios, VSCO 2 Community Edition (CC0).
+- Guitarra acústica: University of Iowa Electronic Music Studios (uso libre).
+Tomadas de la colección tonejs-instruments (github.com/nbrosowsky/tonejs-instruments).
+
+Para regenerarlas: python3 herramientas/componer-musica.py <carpeta samples de tonejs-instruments> src/musica [época...]
+Si se cambia una pieza por otra (por ejemplo, una hecha con Suno o Udio), basta con reemplazar el .mp3.
