@@ -1,0 +1,1 @@
+Aquí van las pistas de música por época (fundacion.mp3, cafe.mp3, violencia.mp3, modernizacion.mp3, paz.mp3, digital.mp3). Ver docs/prompts-musica.md.

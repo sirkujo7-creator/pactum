@@ -131,8 +131,29 @@ export const Sonido = (() => {
       o.connect(g); g.connect(master); o.start(s); o.stop(s + .13);
     }
   }
+  // ---------- Pistas grabadas por época (pedido de Juan: piano y cuerdas al estilo de «Experience» de Einaudi) ----------
+  // Si existe src/musica/<época>.mp3 suena esa pista en bucle (un solo reproductor, que baja de volumen, cambia de
+  // pista y vuelve a subir al cambiar de época); si no existe, sigue la música de cuerdas pulsadas. No se descargan
+  // por adelantado: solo la de la época que se juega (y el sw.js la guarda al oírla).
+  let EPOCA = 'fundacion', pista = null, pistaG = null, pistaDe = '';
+  const RUTA = e => `src/musica/${e}.mp3`;
+  let LISTA = null; // src/musica/lista.json: las épocas que ya tienen pista, p. ej. ["fundacion", "cafe"]
+  async function hayPista(e) {
+    if (!LISTA) { try { const r = await fetch('src/musica/lista.json', { cache: 'no-cache' }); LISTA = r.ok ? await r.json() : []; } catch (x) { LISTA = []; } }
+    return LISTA.includes(e);
+  }
+  async function ponerPista() {
+    if (!ac || !on) return;
+    const e = EPOCA, si = await hayPista(e);
+    if (e !== EPOCA || !on) return;
+    if (!si) { if (pista && pistaDe) { pistaG.gain.setTargetAtTime(0, ac.currentTime, .8); pistaDe = ''; setTimeout(() => { if (!pistaDe && pista) pista.pause(); }, 3000); } return; }
+    if (pistaDe === e) { if (pista.paused) pista.play().catch(() => {}); return; }
+    if (!pista) { pista = new Audio(); pista.loop = true; pista.preload = 'auto'; const fuente = ac.createMediaElementSource(pista); pistaG = ac.createGain(); pistaG.gain.value = 0; fuente.connect(pistaG); pistaG.connect(master); }
+    const cambiar = () => { pista.src = RUTA(e); pistaDe = e; pista.play().catch(() => {}); pistaG.gain.cancelScheduledValues(ac.currentTime); pistaG.gain.setValueAtTime(0, ac.currentTime); pistaG.gain.linearRampToValueAtTime(1.1, ac.currentTime + 4); };
+    if (pistaDe) { pistaG.gain.setTargetAtTime(0, ac.currentTime, .6); setTimeout(cambiar, 2500); } else cambiar();
+  }
   function schedule() {
-    while (next < ac.currentTime + 1.2) { next += compas(next); bar++; }
+    while (next < ac.currentTime + 1.2) { if (pistaDe) { next = ac.currentTime + 1.2; break; } next += compas(next); bar++; } // con pista grabada, no suenan las cuerdas
     if (ac.currentTime > birdT) { bird(ac.currentTime + .1); birdT = ac.currentTime + 6 + Math.random() * 12; }
   }
   // iPhone: el audio de la página suena aunque el interruptor de silencio esté puesto (Safari 16.4+) y se
@@ -147,8 +168,9 @@ export const Sonido = (() => {
     desbloquear(); on = true; next = Math.max(next, ac.currentTime + .1);
     master.gain.cancelScheduledValues(ac.currentTime); master.gain.linearRampToValueAtTime(.55, ac.currentTime + 1.2);
     if (!timer) timer = setInterval(schedule, 200);
+    ponerPista();
   }
-  function stop() { on = false; if (!ac) return; master.gain.cancelScheduledValues(ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + .5); clearInterval(timer); timer = null; }
+  function stop() { on = false; if (pista) pista.pause(); if (!ac) return; master.gain.cancelScheduledValues(ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + .5); clearInterval(timer); timer = null; }
   function chime() { if (!on) return; const t = ac.currentTime; [76, 83, 88].forEach((n, k) => pluck(NOTE(n), t + k * .12, 1.8, .07)); }
   // El Pregonero (fase 11): la prensa que golpea, la campanilla del voceador y una fanfarria de metales.
   // Bien distinto de la campanita del año (cuerdas pulsadas): ruido de máquina, campana y bronces.
@@ -203,9 +225,9 @@ export const Sonido = (() => {
   }
   function tap() { if (!on) return; pluck(NOTE(59), ac.currentTime, .25, .08); }
   function tono() { const t = TONO[REG] || TONO.republica; TONICA = t[0]; MENOR = t[1] || !!(RITMO && RITMO.menor); }
-  function era(id) { const R = RITMOS[id] || RITMOS.fundacion; if (R !== RITMO) { RITMO = R; PIEZA = null; tono(); } }
+  function era(id) { const R = RITMOS[id] || RITMOS.fundacion; if (R !== RITMO) { RITMO = R; PIEZA = null; tono(); } if (id && id !== EPOCA) { EPOCA = id; ponerPista(); } }
   function mode(r) { const m = MODES[r] || MODES.republica; SCALE = m.s; BASS = m.b; BEAT = m.beat; if (r !== REG) { REG = r; PIEZA = null; } tono(); }
-  function despertar() { if (ac && on && ac.state !== 'running') desbloquear(); }
+  function despertar() { if (ac && on && ac.state !== 'running') desbloquear(); if (on && pista && pistaDe && pista.paused) pista.play().catch(() => {}); }
   // Para las pruebas: compone y agenda `seg` segundos de música en un contexto dado (p. ej., uno sin altavoz que graba).
   function ensayo(ctx, seg) { ac = ctx; master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); sala = null; CUERDAS.clear(); next = .1; PIEZA = null; while (next < seg) next += compas(next); }
   return { start, stop, chime, tap, prensa, carta, campanas, mode, era, despertar, ensayo, get on() { return on; } };

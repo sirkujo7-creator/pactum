@@ -10,7 +10,7 @@ import { ACCIONES, ritmo, TAM_GENTE } from '../arte/gente.js';
 const E = 3;
 // Cada oficio usa un ciclo de cuadros de la hoja de acciones (con la herramienta en la mano).
 const ACCION = { azadon: 'sembrar', pico: 'picar', sierra: 'aserrar', martillo: 'martillar', bulto: 'cargar' };
-const OFICIO = { taller: 'martillo', molino: 'martillo', puerto: 'bulto' }; // aserradero, cantera, mina, fincas y obras en curso: Faenas.js
+const OFICIO = { molino: 'martillo' }; // aserradero, cantera, mina, taller, puerto, mercado, fincas y obras en curso: Faenas.js
 function hornear(tx) {
   const dibujar = (k, fn) => { if (tx.exists(k)) return; const c = lienzo(20 * E, 20 * E), g = c.getContext('2d'); g.scale(E, E); g.lineCap = 'round'; fn(g); tx.addCanvas(k, c); };
   // Cada herramienta se dibuja con el mango hacia abajo-izquierda (origen en la mano) y la cabeza arriba.
