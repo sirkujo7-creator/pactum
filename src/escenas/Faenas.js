@@ -20,8 +20,9 @@ import { lienzo } from '../arte/acuarela.js';
 import { reducirMovimiento } from './pantalla.js';
 import { ACCIONES, ritmo, TAM_GENTE, CARGAS_ESPALDA } from '../arte/gente.js';
 
-const E = 3, VEL = .32, MAX = 34;
+const E = 3, VEL = .32, MAX = 34, CRECE = 75; // segundos que tarda un cultivo de ciclo corto en volver a madurar
 export const FAENA = new Set(['aserradero', 'cantera', 'mina', 'taller', 'puerto', 'mercado']);
+const CICLO = new Set(['pancoger', 'arroz', 'algodon', 'tabaco', 'cana']); // cultivos de ciclo corto: se cosechan enteros y se vuelven a sembrar
 const FINCA = x => (x.b === 'cultivo' && x.cv !== 'ganaderia') || x.b === 'cafetal';
 const GRANDE = /^(arbol|mango|saman|ceiba|guayacan|ocobo|cambulo|yarumo|arbolNiebla|guadua)/;
 
@@ -51,12 +52,13 @@ function hornear(tx) {
 }
 
 export class Faenas {
-  constructor(scene) { this.scene = scene; hornear(scene.textures); this.firma = ''; this.gente = []; this.pilas = []; this.cosas = []; this.t = 0; this.cortados = new Set(); this.actualizar(); }
+  constructor(scene) { this.scene = scene; hornear(scene.textures); this.firma = ''; this.gente = []; this.pilas = []; this.cosas = []; this.campos = new Map(); this.t = 0; this.cortados = new Set(); this.actualizar(); }
   quitar() {
     for (const w of this.gente) { this.desvelar(w); w.img.destroy(); w.carga && w.carga.destroy(); if (w.arbol && w.arbol.scene && w.estado !== 'listo') this.soltarArbol(w); }
     for (const p of this.pilas) p.img && p.img.destroy();
     for (const o of this.cosas) o.destroy();
-    this.gente = []; this.pilas = []; this.cosas = [];
+    for (const c of this.campos.values()) c.g.destroy();
+    this.gente = []; this.pilas = []; this.cosas = []; this.campos = new Map();
   }
   // Al repintar las plantas de una casilla, sus árboles vuelven a nacer: se quitan los tocones que habíamos puesto allí.
   replantado(i) { this.cosas = this.cosas.filter(o => { if (o.getData('casilla') === i) { o.destroy(); return false; } return true; }); }
@@ -97,7 +99,13 @@ export class Faenas {
         if (rol === 'estibador') { const m = this.muelle(i); w.casa = m; w.r = pila.r; w.c = pila.c; w.estado = 'espera'; w.espera = .5 + k * 2.5; }
         if (rol === 'surtidor') { w.casa = { r: r0 + .6, c: c0 + .5 }; w.r = r0 + 1.3; w.c = c0 + .5; w.estado = 'espera'; w.espera = 1; }
         if (rol === 'subeTablas') { w.casa = { r: r0 + .82, c: c0 + .62 }; w.r = pila.r; w.c = pila.c; w.estado = 'espera'; w.espera = 1 + k; }
-        if (rol === 'recolector') { w.finca = { r0, c0 }; w.r = r0 + .5; w.c = c0 + .5; w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; w.cosecha = x.b === 'cafetal' ? 'bulto' : x.cv === 'platano' ? 'racimo' : 'canasto'; }
+        if (rol === 'recolector') {
+          w.finca = { r0, c0 }; w.r = r0 + .5; w.c = c0 + .5; w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; w.cosecha = x.b === 'cafetal' ? 'bulto' : x.cv === 'platano' ? 'racimo' : 'canasto';
+          if (CICLO.has(x.cv || 'pancoger') && x.b === 'cultivo') { // el campo crece por etapas: siembra, brotes, maduro y cosecha
+            const c = { i, r0, c0, cv: x.cv || 'pancoger', g: this.scene.add.graphics().setDepth(r0 + c0 + .002), fase: (i % 2) ? 'maduro' : 'crece', t: (i * 7) % 50, viajes: 0, dib: -1 };
+            this.campos.set(i, c); w.campo = c; this.pintarCampo(c);
+          }
+        }
         this.gente.push(w);
       });
     }
@@ -126,6 +134,7 @@ export class Faenas {
   update(dt) {
     if (!this.gente.length) return;
     this.t += dt; const quieto = reducirMovimiento(), sc = this.scene;
+    for (const c of this.campos.values()) if (c.fase === 'crece' && !quieto) { c.t += dt; if (c.t >= CRECE) { c.fase = 'maduro'; } this.pintarCampo(c); }
     for (const p of this.pilas) { p.gasta += dt * (p.k === 'pilaCostales' ? (this.scene.S.map[p.i].b === 'mercado' ? 2.4 : 1.6) : 1); if (p.gasta > 26 && p.n > 1) { p.gasta = 0; p.n--; p.img.setTexture(p.k + p.n); } } // la obra va usando lo apilado
     for (const w of this.gente) {
       w.andando = false; let accion = null;
@@ -147,10 +156,15 @@ export class Faenas {
         else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.estado = 'volver'; } }
         else if (w.estado === 'volver') { if (this.caminar(w, { r: Math.floor(w.casa.r) + 1.35, c: w.casa.c }, dt)) { w.estado = 'espera'; w.espera = 3 + Math.random() * 3; } }
       } else if (w.rol === 'recolector') { // cosecha entre los surcos, llena y lleva la cosecha a la pila
-        const F = w.finca;
+        const F = w.finca, C = w.campo;
+        if (C && C.fase === 'crece' && w.estado !== 'llevar') { // mientras crece: siembra y desyerba entre los surcos
+          if (w.estado === 'surco') { if (this.caminar(w, w.meta, dt)) { w.estado = 'cosechar'; w.espera = 4 + Math.random() * 3; } }
+          else { accion = 'sembrar'; if ((w.espera -= dt) <= 0) { w.meta = { r: F.r0 + .2 + Math.random() * .6, c: F.c0 + .2 + Math.random() * .6 }; w.estado = 'surco'; } }
+          this.dibujar(w, w.estado === 'surco' ? null : accion); continue;
+        }
         if (w.estado === 'cosechar') { accion = 'cosechar'; if ((w.espera -= dt) <= 0) { if ((w.idas = (w.idas || 0) + 1) % 3 === 0) { this.cargar(w, w.cosecha); w.estado = 'llevar'; } else { w.meta = { r: F.r0 + .2 + Math.random() * .6, c: F.c0 + .2 + Math.random() * .6 }; w.estado = 'surco'; } } }
         else if (w.estado === 'surco') { if (this.caminar(w, w.meta, dt)) { w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; } }
-        else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.meta = { r: F.r0 + .3 + Math.random() * .4, c: F.c0 + .3 + Math.random() * .4 }; w.estado = 'surco'; } }
+        else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.meta = { r: F.r0 + .3 + Math.random() * .4, c: F.c0 + .3 + Math.random() * .4 }; w.estado = 'surco'; if (C && ++C.viajes >= 2) { C.fase = 'crece'; C.t = 0; C.viajes = 0; this.pintarCampo(C); } } } // dos viajes y el campo queda cosechado
       }
       else if (w.rol === 'cargador') {
         if (w.estado === 'espera') { if ((w.espera -= dt) <= 0) w.estado = 'ir'; accion = 'esperar'; }
@@ -226,4 +240,23 @@ Faenas.prototype.muelle = function (i) {
     if (S.map[r * N + c].t === 'rio') return { r: r0 + .5 + dr * .48, c: c0 + .5 + dc * .48 };
   }
   return { r: r0 + .9, c: c0 + .7 };
+};
+
+// El campo por etapas: recién cosechado se ve la tierra con rastrojo (o el lodo del arrozal) encima del cultivo
+// pintado en el suelo; brotan las plántulas, crecen y la capa se aclara hasta que el cultivo maduro vuelve a verse.
+// Solo se redibuja cuando cambia la etapa (unas 12 veces por ciclo).
+Faenas.prototype.pintarCampo = function (c) {
+  const f = c.fase === 'maduro' ? 1 : Math.min(1, c.t / CRECE), paso = Math.floor(f * 12); if (paso === c.dib) return; c.dib = paso;
+  const g = c.g, T = this.scene.T, N = T.N; g.clear(); if (f >= 1) return;
+  const esq = (r, c2) => { const rr = Math.min(N, Math.max(0, r)), cc = Math.min(N, Math.max(0, c2)); return P(rr, cc, alturaEn(T, rr, cc)); };
+  const poly = k => { const m = .5, a = (r, cc) => esq(c.r0 + m + (r - m) * k, c.c0 + m + (cc - m) * k); return [a(0, 0), a(0, 1), a(1, 1), a(1, 0)]; };
+  const cubre = Math.max(0, 1 - f * 1.25); // la tierra se va tapando con las matas
+  const lodo = c.cv === 'arroz', suelo = lodo ? 0x6E6450 : 0x8A6A46, claro = lodo ? 0x8C8470 : 0xA8845A;
+  for (const [k, a] of [[.94, .35], [.88, .7], [.8, 1]]) { const P4 = poly(k); g.fillStyle(suelo, a * cubre * .95); g.fillPoints(P4.map(p => ({ x: p[0], y: p[1] })), true); }
+  // Surcos: líneas claras a lo largo de la parcela.
+  for (let s = 1; s < 7; s++) { const u = s / 7, a = esq(c.r0 + .12 + u * .76, c.c0 + .12), b = esq(c.r0 + .12 + u * .76, c.c0 + .88); g.lineStyle(.8, claro, .6 * cubre); g.lineBetween(a[0], a[1], b[0], b[1]); }
+  if (f < .12) { for (let k = 0; k < 26; k++) { const r = c.r0 + .15 + ((k * 37) % 70) / 100, cc = c.c0 + .15 + ((k * 53) % 70) / 100, p = esq(r, cc); g.lineStyle(.5, 0xC8A85A, .8 * cubre); g.lineBetween(p[0], p[1], p[0] + .8, p[1] - 1.4); } return; } // rastrojo recién cortado
+  // Brotes que crecen en hileras.
+  const h = 1 + f * 5, verde = lodo ? 0x7AA048 : 0x6E9A3E;
+  for (let s = 1; s < 7; s++) for (let q = 1; q < 8; q++) { const u = s / 7, v = q / 8, p = esq(c.r0 + .12 + u * .76, c.c0 + .12 + v * .76); g.fillStyle(verde, .9 * Math.min(1, cubre * 1.6 + .2)); g.fillEllipse(p[0], p[1] - h * .4, 1 + f * 2.6, h * .7); }
 };
