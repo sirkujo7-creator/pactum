@@ -13,6 +13,6 @@ Referencia de Juan: «Experience» de Ludovico Einaudi. Las herramientas no acep
 | `paz.mp3` | Conflicto y acuerdos de paz | Minimalist neoclassical piano, repeating arpeggios that start fragile and slowly open, string orchestra building to a cathartic, hopeful climax, reconciliation, instrumental, no vocals, seamless loop |
 | `digital.mp3` | Era digital y cambio climático | Minimalist neoclassical piano with subtle ambient textures, repeating arpeggios, airy strings, calm and reflective, nature and the future, instrumental, no vocals, seamless loop |
 
-**Dónde van:** `src/musica/<nombre>.mp3`. Si una época no tiene archivo, suena la música de cuerdas que hace el juego.
+**Dónde van:** `src/musica/<nombre>.mp3`. Al agregar un archivo, su nombre (sin «.mp3») se anota en `src/musica/lista.json`. Si una época no tiene archivo, suena la música de cuerdas que hace el juego.
 
 **Revisar:** que las condiciones de la herramienta permitan usar la música en el juego (y si piden mencionarla).

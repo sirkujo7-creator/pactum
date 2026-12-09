@@ -7,18 +7,21 @@
 //    mineral junto a la obra, que crece.
 //  · fincas: un recolector cosecha entre los surcos y lleva la cosecha (bultos de café, racimos, canastos) a la pila
 //    de costales al borde de la finca.
+//  · taller o fábrica: uno trabaja en la puerta y otro saca cajas con lo fabricado a la pila (solo si la fábrica
+//    está encendida y tiene materia prima); puerto: estibadores llevan bultos de la pila al muelle; mercado: un
+//    surtidor entra canastos a los puestos y la pila se vacía con lo que compra la gente.
 //  · obras en construcción: un obrero martilla en el andamio y otro sube tablas desde el material.
 // Los árboles cortados se quedan cortados hasta que el mapa se repinta (la lógica del año ralea el bosque en tala.js).
 // Solo dibujo: no cambia la lógica. Con «reducir movimiento» la cuadrilla queda quieta en la obra.
 import { P, alturaEn } from '../arte/iso.js';
 import { factorTrabajo } from '../core/sociedad.js';
-import { bosqueDe, modoTala } from '../core/index.js';
+import { bosqueDe, modoTala, industriaActiva, produccionFabrica } from '../core/index.js';
 import { lienzo } from '../arte/acuarela.js';
 import { reducirMovimiento } from './pantalla.js';
 import { ACCIONES, ritmo, TAM_GENTE, CARGAS_ESPALDA } from '../arte/gente.js';
 
 const E = 3, VEL = .32, MAX = 34;
-export const FAENA = new Set(['aserradero', 'cantera', 'mina']);
+export const FAENA = new Set(['aserradero', 'cantera', 'mina', 'taller', 'puerto', 'mercado']);
 const FINCA = x => (x.b === 'cultivo' && x.cv !== 'ganaderia') || x.b === 'cafetal';
 const GRANDE = /^(arbol|mango|saman|ceiba|guayacan|ocobo|cambulo|yarumo|arbolNiebla|guadua)/;
 
@@ -42,6 +45,7 @@ function hornear(tx) {
     pila('pilaTroncos', n, (g, n) => { for (let k = 0; k < n; k++) { const [x, y] = POS[k]; tronco(g, x * .8, y - (k >= 3 ? 2.6 : 0), 9 + (k % 2) * 2); } });
     pila('pilaPiedra', n, (g, n) => { for (let k = 0; k < n * 2; k++) { const [x, y] = POS[k % 5]; piedra(g, x + (k > 4 ? 1.5 : 0), y - (k > 4 ? 2.2 : 0), 2.2 + (k % 3) * .4, ['#A9A294', '#8E877A', '#B8B0A0'][k % 3]); } });
     pila('pilaCostales', n, (g, n) => { for (let k = 0; k < n; k++) { const [x, y] = POS[k]; const yy = y - (k >= 3 ? 2.4 : 0); g.fillStyle = 'rgba(30,25,20,.22)'; g.beginPath(); g.ellipse(x + .8, yy + 1.4, 3.2, 1.1, 0, 0, 7); g.fill(); g.fillStyle = '#C9B48A'; g.beginPath(); g.ellipse(x, yy, 3, 2.1, -.2, 0, 7); g.fill(); g.fillStyle = 'rgba(255,250,230,.4)'; g.beginPath(); g.ellipse(x - .9, yy - .8, 1.4, .8, -.2, 0, 7); g.fill(); g.strokeStyle = 'rgba(90,70,40,.6)'; g.lineWidth = .35; g.beginPath(); g.moveTo(x + 1.8, yy - 1.4); g.lineTo(x + 2.6, yy - 2.2); g.stroke(); } });
+    pila('pilaCajas', n, (g, n) => { for (let k = 0; k < n; k++) { const [x, y] = POS[k]; const yy = y - (k >= 3 ? 2.8 : 0); g.fillStyle = 'rgba(30,25,20,.22)'; g.fillRect(x - 2.2, yy + .6, 5, 1.2); g.fillStyle = '#A8784A'; g.fillRect(x - 2.4, yy - 2.6, 4.8, 3.2); g.fillStyle = '#C4925E'; g.fillRect(x - 2.4, yy - 3.4, 4.8, .9); g.strokeStyle = 'rgba(80,50,25,.6)'; g.lineWidth = .3; g.strokeRect(x - 2.4, yy - 2.6, 4.8, 3.2); g.beginPath(); g.moveTo(x - 2.4, yy - 1); g.lineTo(x + 2.4, yy - 1); g.stroke(); } });
     pila('pilaMineral', n, (g, n) => { for (let k = 0; k < n * 2; k++) { const [x, y] = POS[k % 5]; piedra(g, x + (k > 4 ? 1.5 : 0), y - (k > 4 ? 2.2 : 0), 2 + (k % 3) * .4, ['#6E5A44', '#5A4A3A', '#7E6A4E'][k % 3]); if (k % 3 === 0) { g.fillStyle = '#E8C35A'; g.beginPath(); g.arc(x - .5, y - 1.2, .45, 0, 7); g.fill(); } } });
   }
 }
@@ -62,7 +66,8 @@ export class Faenas {
     const N = this.scene.T.N, fac = factorTrabajo(S), ropa = pob.ropa || '';
     const aband = i => this.scene.abandonadas && this.scene.abandonadas().has(i);
     const obras = [], fincas = [], enObra = [];
-    S.map.forEach((x, i) => { if (aband(i)) return; if (x.ob) { if (!x.ob.det && x.pt === undefined) enObra.push(i); } else if (FAENA.has(x.b)) obras.push(i); else if (FINCA(x)) fincas.push(i); });
+    const fabrica = i => !industriaActiva(S) || produccionFabrica(S, i).f > 0; // la fábrica apagada o sin materia prima no trabaja
+    S.map.forEach((x, i) => { if (aband(i)) return; if (x.ob) { if (!x.ob.det && x.pt === undefined) enObra.push(i); } else if (FAENA.has(x.b) && (x.b !== 'taller' || fabrica(i))) obras.push(i); else if (FINCA(x)) fincas.push(i); });
     const pz = S.map.findIndex(x => x.b === 'fundacion'), dpz = i => pz < 0 ? 0 : Math.hypot(Math.floor(i / N) - Math.floor(pz / N), i % N - pz % N);
     fincas.sort((a, b) => dpz(a) - dpz(b));
     const parte = L => fac < .25 ? [] : L.slice(0, Math.max(0, Math.round(L.length * Math.min(1, fac)))); // solo donde hay brazos de verdad
@@ -74,12 +79,12 @@ export class Faenas {
       const x = S.map[i], r0 = Math.floor(i / N), c0 = i % N, finca = !x.ob && FINCA(x);
       let pila = null;
       if (!x.ob) {
-        pila = { i, n: 1 + (i % 3), k: x.b === 'aserradero' ? 'pilaTroncos' : x.b === 'mina' ? 'pilaMineral' : finca ? 'pilaCostales' : 'pilaPiedra', r: r0 + .97, c: c0 + (finca ? .9 : .26), gasta: 0 };
+        pila = { i, n: 1 + (i % 3), k: x.b === 'aserradero' ? 'pilaTroncos' : x.b === 'mina' ? 'pilaMineral' : x.b === 'taller' ? 'pilaCajas' : (finca || x.b === 'puerto' || x.b === 'mercado') ? 'pilaCostales' : 'pilaPiedra', r: r0 + .97, c: c0 + (finca ? .9 : .26), gasta: 0 };
         pila.img = this.scene.add.image(0, 0, pila.k + pila.n).setOrigin(.5, 17 / 22).setScale(1 / E);
         const pp = P(pila.r, pila.c, alturaEn(this.scene.T, pila.r, pila.c)); pila.img.setPosition(pp[0], pp[1]).setDepth(pila.r + pila.c + .3);
         this.pilas.push(pila);
       } else pila = { i, r: r0 + .95, c: c0 + .85, n: 0, k: null, material: true }; // el material de la obra (ya dibujado por Mapa)
-      const lista = x.ob ? ['obrero', 'subeTablas'] : x.b === 'aserradero' ? Array(modoTala(x) === 'intensiva' ? 3 : 2).fill('lenador') : finca ? ['recolector'] : ['picador', 'cargador'];
+      const lista = x.ob ? ['obrero', 'subeTablas'] : x.b === 'aserradero' ? Array(modoTala(x) === 'intensiva' ? 3 : 2).fill('lenador') : finca ? ['recolector'] : x.b === 'taller' ? ['obrero', 'cargador'] : x.b === 'puerto' ? ['estibador', 'estibador'] : x.b === 'mercado' ? ['surtidor'] : ['picador', 'cargador'];
       lista.forEach((rol, k) => {
         if (this.gente.length >= MAX) return;
         const tipo = rol === 'recolector' ? 'campesino' : 'artesano', vi = (i + k) % 3, f = `${tipo}${ropa}_${vi}_1_0`, m = pob.H.marcos[f]; if (!m) return;
@@ -88,6 +93,9 @@ export class Faenas {
         const w = { img, rol, tipo, vi, ropa, i, pila, casa, r: casa.r, c: casa.c, estado: 'espera', espera: .6 + k * 2.2, fase: (i * 1.3 + k) % 5, voltear: false, frente: 1 };
         if (rol === 'picador') { w.casa = { r: r0 + .62, c: c0 + .86 }; w.r = w.casa.r; w.c = w.casa.c; w.estado = 'picar'; w.voltear = true; }
         if (rol === 'obrero') { w.casa = { r: r0 + .8, c: c0 + .35 }; w.r = w.casa.r; w.c = w.casa.c; w.estado = 'martillar'; }
+        if (rol === 'cargador' && x.b === 'taller') { w.casa = { r: r0 + .78, c: c0 + .55 }; w.r = w.casa.r; w.c = w.casa.c; }
+        if (rol === 'estibador') { const m = this.muelle(i); w.casa = m; w.r = pila.r; w.c = pila.c; w.estado = 'espera'; w.espera = .5 + k * 2.5; }
+        if (rol === 'surtidor') { w.casa = { r: r0 + .6, c: c0 + .5 }; w.r = r0 + 1.3; w.c = c0 + .5; w.estado = 'espera'; w.espera = 1; }
         if (rol === 'subeTablas') { w.casa = { r: r0 + .82, c: c0 + .62 }; w.r = pila.r; w.c = pila.c; w.estado = 'espera'; w.espera = 1 + k; }
         if (rol === 'recolector') { w.finca = { r0, c0 }; w.r = r0 + .5; w.c = c0 + .5; w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; w.cosecha = x.b === 'cafetal' ? 'bulto' : x.cv === 'platano' ? 'racimo' : 'canasto'; }
         this.gente.push(w);
@@ -118,7 +126,7 @@ export class Faenas {
   update(dt) {
     if (!this.gente.length) return;
     this.t += dt; const quieto = reducirMovimiento(), sc = this.scene;
-    for (const p of this.pilas) { p.gasta += dt * (p.k === 'pilaCostales' ? 1.6 : 1); if (p.gasta > 26 && p.n > 1) { p.gasta = 0; p.n--; p.img.setTexture(p.k + p.n); } } // la obra va usando lo apilado
+    for (const p of this.pilas) { p.gasta += dt * (p.k === 'pilaCostales' ? (this.scene.S.map[p.i].b === 'mercado' ? 2.4 : 1.6) : 1); if (p.gasta > 26 && p.n > 1) { p.gasta = 0; p.n--; p.img.setTexture(p.k + p.n); } } // la obra va usando lo apilado
     for (const w of this.gente) {
       w.andando = false; let accion = null;
       if (quieto) { this.dibujar(w, w.rol === 'lenador' ? 'aserrar' : null); continue; }
@@ -129,6 +137,15 @@ export class Faenas {
         else if (w.estado === 'ir') { if (this.caminar(w, { r: w.pila.r, c: w.pila.c }, dt)) { w.estado = 'alzar'; w.espera = 1.2; } }
         else if (w.estado === 'alzar') { accion = 'cargar'; if ((w.espera -= dt) <= 0) { this.cargar(w, 'tablas'); w.estado = 'llevar'; } }
         else if (w.estado === 'llevar') { if (this.caminar(w, w.casa, dt)) { if (w.carga) w.carga.setVisible(false); w.estado = 'espera'; w.espera = 1.5 + Math.random() * 2; } }
+      } else if (w.rol === 'estibador') { // del montón de bultos al muelle, y de vuelta
+        if (w.estado === 'espera') { accion = 'esperar'; if ((w.espera -= dt) <= 0) w.estado = 'ir'; }
+        else if (w.estado === 'ir') { if (this.caminar(w, { r: w.pila.r - .05, c: w.pila.c + .14 }, dt)) { w.estado = 'alzar'; w.espera = 1; } }
+        else if (w.estado === 'alzar') { accion = 'cargar'; if ((w.espera -= dt) <= 0) { this.cargar(w, 'bulto'); if (w.pila.n > 1) { w.pila.n--; w.pila.img.setTexture(w.pila.k + w.pila.n); } w.estado = 'llevar'; } }
+        else if (w.estado === 'llevar') { if (this.caminar(w, w.casa, dt)) { if (w.carga) w.carga.setVisible(false); if (w.pila.n < 5) { w.pila.n++; w.pila.img.setTexture(w.pila.k + w.pila.n); } w.estado = 'espera'; w.espera = 1.2 + Math.random() * 2; } }
+      } else if (w.rol === 'surtidor') { // entra canastos de cosecha al mercado
+        if (w.estado === 'espera') { accion = 'esperar'; if ((w.espera -= dt) <= 0) { this.cargar(w, 'canasto'); w.estado = 'llevar'; } }
+        else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.estado = 'volver'; } }
+        else if (w.estado === 'volver') { if (this.caminar(w, { r: Math.floor(w.casa.r) + 1.35, c: w.casa.c }, dt)) { w.estado = 'espera'; w.espera = 3 + Math.random() * 3; } }
       } else if (w.rol === 'recolector') { // cosecha entre los surcos, llena y lleva la cosecha a la pila
         const F = w.finca;
         if (w.estado === 'cosechar') { accion = 'cosechar'; if ((w.espera -= dt) <= 0) { if ((w.idas = (w.idas || 0) + 1) % 3 === 0) { this.cargar(w, w.cosecha); w.estado = 'llevar'; } else { w.meta = { r: F.r0 + .2 + Math.random() * .6, c: F.c0 + .2 + Math.random() * .6 }; w.estado = 'surco'; } } }
@@ -137,7 +154,7 @@ export class Faenas {
       }
       else if (w.rol === 'cargador') {
         if (w.estado === 'espera') { if ((w.espera -= dt) <= 0) w.estado = 'ir'; accion = 'esperar'; }
-        else if (w.estado === 'ir') { if (this.caminar(w, { r: w.casa.r - .2, c: w.casa.c + .3 }, dt)) { w.estado = 'cargar'; w.espera = 1.4; } }
+        else if (w.estado === 'ir') { if (this.caminar(w, this.scene.S.map[w.i].b === 'taller' ? w.casa : { r: w.casa.r - .2, c: w.casa.c + .3 }, dt)) { w.estado = 'cargar'; w.espera = 1.4; } }
         else if (w.estado === 'cargar') { if ((w.espera -= dt) <= 0) { w.estado = 'llevar'; this.cargar(w, 'bulto'); } accion = 'cargar'; }
         else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r + .05, c: w.pila.c + .16 }, dt)) { this.descargar(w); w.estado = 'espera'; w.espera = 1.5 + Math.random() * 2.5; } }
       } else { // leñador
@@ -177,7 +194,8 @@ export class Faenas {
     const pob = this.scene.pob, C = pob.C; if (!C || !C.marcos[k]) return;
     if (!w.carga) w.carga = this.scene.add.image(0, 0, 'cargas', k);
     const m = C.marcos[k]; w.carga.setFrame(k).setOrigin(m.ax / m.w, m.ay / m.h).setScale(TAM_GENTE / C.escala).setVisible(true); w.cargaK = k;
-    if (w.rol === 'cargador' && w.carga && this.scene.S.map[w.i].b) w.carga.setTint(this.scene.S.map[w.i].b === 'mina' ? 0x8A7458 : 0xB8B2A6);
+    const b = this.scene.S.map[w.i].b;
+    if (w.carga) { if (w.rol === 'cargador') w.carga.setTint(b === 'mina' ? 0x8A7458 : b === 'taller' ? 0xC49A62 : 0xB8B2A6); else w.carga.clearTint(); }
   }
   descargar(w) { if (w.carga) w.carga.setVisible(false); const p = w.pila; if (p.k && p.n < 5) { p.n++; p.img.setTexture(p.k + p.n); } p.gasta = 0; }
   // Polvo de la roca a cada golpe del pico.
@@ -199,3 +217,13 @@ export class Faenas {
     if (w.carga && w.carga.visible) w.carga.setPosition(p[0], p[1]).setFlipX(!!w.voltear).setDepth(w.r + w.c + (CARGAS_ESPALDA.has(w.cargaK) && w.frente ? .015 : .025));
   }
 }
+
+// El muelle del puerto: la orilla del río junto a la obra (o el frente si no se encuentra).
+Faenas.prototype.muelle = function (i) {
+  const S = this.scene.S, N = this.scene.T.N, r0 = Math.floor(i / N), c0 = i % N;
+  for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const r = r0 + dr, c = c0 + dc; if (r < 0 || c < 0 || r >= N || c >= N) continue;
+    if (S.map[r * N + c].t === 'rio') return { r: r0 + .5 + dr * .48, c: c0 + .5 + dc * .48 };
+  }
+  return { r: r0 + .9, c: c0 + .7 };
+};

@@ -135,12 +135,12 @@ export const Sonido = (() => {
   // Si existe src/musica/<época>.mp3 suena esa pista en bucle (un solo reproductor, que baja de volumen, cambia de
   // pista y vuelve a subir al cambiar de época); si no existe, sigue la música de cuerdas pulsadas. No se descargan
   // por adelantado: solo la de la época que se juega (y el sw.js la guarda al oírla).
-  let EPOCA = 'fundacion', pista = null, pistaG = null, pistaSi = {}, pistaDe = '';
+  let EPOCA = 'fundacion', pista = null, pistaG = null, pistaDe = '';
   const RUTA = e => `src/musica/${e}.mp3`;
+  let LISTA = null; // src/musica/lista.json: las épocas que ya tienen pista, p. ej. ["fundacion", "cafe"]
   async function hayPista(e) {
-    if (e in pistaSi) return pistaSi[e];
-    try { const r = await fetch(RUTA(e), { method: 'HEAD' }); pistaSi[e] = r.ok; } catch (x) { pistaSi[e] = false; }
-    return pistaSi[e];
+    if (!LISTA) { try { const r = await fetch('src/musica/lista.json', { cache: 'no-cache' }); LISTA = r.ok ? await r.json() : []; } catch (x) { LISTA = []; } }
+    return LISTA.includes(e);
   }
   async function ponerPista() {
     if (!ac || !on) return;
