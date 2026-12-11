@@ -832,7 +832,7 @@ export class Mapa extends Phaser.Scene {
     const { w, h } = tam(this);
     if (w >= 700 || w > h) return this.encuadrar();
     const L = this.limitesMundo(), p = this.aldea();
-    this.fijarCamara(Math.min(ZOOM_MAX, w / L.w * 1.8), p[0], p[1] - 40);
+    this.fijarCamara(Math.min(ZOOM_MAX, Math.max(w / L.w * 1.8, Math.max(w / 520, 1.4) / ESP * .5)), p[0], p[1] - 40); // el pueblo se ve de una vez (antes quedaba diminuto en un mapa grande)
   }
   // Fase 4: la tierra tiembla (terremoto o erupción), salvo con «reducir movimiento».
   temblor() { if (!reducirMovimiento()) this.cameras.main.shake(700, .006); }

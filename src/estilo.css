@@ -87,7 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--papel);color:var
 .toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 @media (min-width:760px){
-  .hoja{left:12px;right:auto;top:calc(126px + env(safe-area-inset-top,0px));bottom:84px;width:360px;max-height:none;border-radius:16px;border:1px solid var(--line);border-top:3px solid var(--accent)}
+  .hoja{left:12px;right:auto;top:calc(126px + env(safe-area-inset-top,0px));bottom:84px;width:clamp(340px,30vw,420px);max-height:none;border-radius:16px;border:1px solid var(--line);border-top:3px solid var(--accent)}
   .hoja .tray{flex-wrap:wrap;overflow:visible}
   .hoja .tool{width:104px}
   .dock{left:50%;right:auto;transform:translateX(-50%);bottom:12px;border-radius:18px;border:1px solid var(--line);min-width:320px}
@@ -204,10 +204,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--papel);color:var
 @media (prefers-reduced-motion: reduce){.fill,.anio-pasa{transition:none}}
 @media (min-width:760px){
   .meta{left:50%;right:auto;transform:translateX(-50%);width:min(640px,90vw);bottom:86px}
-  .medidores{max-width:640px}
+  .medidores{max-width:720px}
   .medidor{font-size:.8rem;padding:4px 8px}
 }
 #ui .main,#ui .dock .fin,#ui .tab.on{color:#fff}
+#ui .pest-b.on{color:#F7F1E3}
 .medidor .ico{display:none}
 @media (max-width:520px){
   .medidor .ico{display:inline}
@@ -295,7 +296,7 @@ html,body{background:#E6DABF}
 .dk .di img{width:26px;height:26px;display:block}
 .dk.on{background:rgba(65,96,61,.12);color:var(--rojo)}
 .dock .fin{background:var(--rojo);border-radius:6px;box-shadow:inset 0 0 0 2px var(--ocre)}
-@media (min-width:760px){.dock{border:2px solid var(--rojo);border-radius:8px}.dock::before{left:10px;right:10px}.hoja{bottom:96px;top:calc(170px + env(safe-area-inset-top,0px))}}
+@media (min-width:760px){.dock{border:2px solid var(--rojo);border-radius:8px}.dock::before{left:10px;right:10px}.hoja{bottom:96px;top:calc(204px + env(safe-area-inset-top,0px))}}
 /* Paneles, fichas y tarjetas: cal con textura de muro */
 .hoja,.ficha,.card,.meta{background-color:var(--panel);background-image:var(--muro-cal);border-radius:6px;border:2px solid var(--rojo)}
 .hoja{border-top:3px solid var(--rojo);border-radius:8px 8px 0 0}
