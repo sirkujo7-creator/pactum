@@ -127,7 +127,8 @@ export function frenoPrincipal(S) {
 export function estiloCasa(S, era, i, v) {
   const x = S.map[i];
   if (!necesidadesActivas(S) || !x || x.vida === undefined) return null;
-  return K().estilos[Math.max(0, Math.min(3, era))][x.vida] + v;
+  const e = K().estilos[Math.max(0, Math.min(3, era))][x.vida];
+  return (Array.isArray(e) ? e[Math.floor(i / 3) % e.length] : e) + v; // una lista de dibujos: se reparten por casilla (más variedad en la calle)
 }
 // Para Economía → Producción: cada producto con su oferta (casas que abastece) y su demanda (casas que lo piden).
 export function consumoBienes(S) {
