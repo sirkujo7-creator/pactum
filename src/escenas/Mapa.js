@@ -1,7 +1,7 @@
 // Escena del mapa: el territorio en acuarela, sus obras y la cámara.
 // Celular: arrastrar con un dedo, pellizcar con dos, tocar una casilla para ver su ficha o construir.
 // Computador: arrastrar con el ratón, rueda para acercar, flechas para mover, + y − para el zoom, 0 para ver todo, B para construir, Esc para soltar.
-import { baleadaVisible, sabanaVisible, fincasAbandonadas, epocaVisual, barriosActivos, barrios, precioAlimento, coberturaActiva, puntosDe, serviciosDeCasa, SERVICIOS, porEtapas, reparar, nivelObra, lluvias, terrenoDe, desvios, build, undoBuild, demolish, whyNot, freeTiles, advance, choose, checkGuide, clamp, C, iniciarCalles, dibujoCalles, trazarCalle, costoCalle, construirCalle, quitarCalles, callesActivas, esquina, bordeBloqueado, fincasActivas, migrarFincas, subidaPisos, glaciar, industriaActiva, produccionFabrica, faltaFundar, avisoVecindad, tumbasDe, lutoVisible, epidemiaVisible, plazaFundacion, centroPueblo, leyesVisibles, quemadaVisible, aislada, obrasAisladas, rutaEnRed, estiloCasa, epocaHistorica, esGrande, tamObra, partesObra, duenoCasilla, problemaVisible, sitioDe } from '../core/index.js';
+import { baleadaVisible, sabanaVisible, fincasAbandonadas, epocaVisual, barriosActivos, barrios, precioAlimento, coberturaActiva, puntosDe, serviciosDeCasa, SERVICIOS, porEtapas, reparar, nivelObra, lluvias, terrenoDe, desvios, build, undoBuild, demolish, whyNot, freeTiles, advance, choose, checkGuide, clamp, C, iniciarCalles, dibujoCalles, trazarCalle, costoCalle, construirCalle, quitarCalles, callesActivas, esquina, bordeBloqueado, fincasActivas, migrarFincas, subidaPisos, glaciar, industriaActiva, produccionFabrica, faltaFundar, avisoVecindad, tumbasDe, lutoVisible, epidemiaVisible, plazaFundacion, centroPueblo, leyesVisibles, quemadaVisible, aislada, obrasAisladas, rutaEnRed, estiloCasa, clientelaMercado, epocaHistorica, esGrande, tamObra, partesObra, duenoCasilla, problemaVisible, sitioDe } from '../core/index.js';
 import { pintarSector, pintarFondo, caminoRio, geoRio, sectoresAfectados, LADO_SECTOR } from '../arte/terreno.js';
 import { hornearNaturaleza, colocarNaturaleza, arbolesDeBosque, toconesDe } from '../arte/naturaleza.js';
 import { hornearEdificios, hornearGrandes, figurasDeObra, HIST_DE_ERA } from '../arte/edificios.js';
@@ -567,7 +567,8 @@ export class Mapa extends Phaser.Scene {
     const guia = checkGuide(this.S);
     const ob = this.S.map[i].ob, empieza = ob ? C.OBRAS.textos.empieza.replace('{obra}', k === 'taller' && industriaActiva(this.S) ? 'una fábrica' : C.B[k].a).replace('{n}', ob.n === 1 ? 'un año' : ob.n + ' años') : '';
     const vec = avisoVecindad(this.S, i, k); // vecindad: molestias o parque junto a las casas
-    if (typeof r === 'string' || guia || empieza || vec) this.ui.toast([empieza, typeof r === 'string' ? r : '', vec, guia || ''].join(' ').trim());
+    const cli = k === 'mercado' ? clientelaMercado(this.S, i) : null, cliTxt = cli ? `🧺 Tendrá unos ${cli.clientes} clientes cerca: venderá al ${Math.round(cli.factor * 100)}%${cli.factor < .9 ? ' (hay pocos vecinos o muchos mercados juntos)' : ''}.` : '';
+    if (typeof r === 'string' || guia || empieza || vec || cliTxt) this.ui.toast([empieza, typeof r === 'string' ? r : '', vec, cliTxt, guia || ''].join(' ').trim());
     this.marcarPosibles(this.ui.herramienta);
     this.ui.render();
   }

@@ -24,7 +24,7 @@
         "drift": 1.6
       },
       "ajustesFase3": {
-        "tr": -8,
+        "tr": -11,
         "drift": 4.6,
         "leyesDescuento": 0.2
       },
@@ -50,7 +50,7 @@
       "ajustesFase3": {
         "se": 4,
         "admin": 0.95,
-        "tr": -9,
+        "tr": -12,
         "drift": 3.0,
         "obrasDescuento": 0.1
       },
@@ -128,7 +128,7 @@
         "eliteCap": 10
       },
       "ajustesFase3": {
-        "tr": -12,
+        "tr": -9,
         "sc": 2,
         "sa": 2,
         "eq": 0,
@@ -136,7 +136,7 @@
         "admin": 0.9,
         "tasaMenos": 0.05
       },
-      "ventaja": "Amigos en la banca: los préstamos cuestan 5 puntos menos de interés.",
+      "ventaja": "Amigos en la banca y en el comercio: los préstamos cuestan 5 puntos menos de interés y sus mercados nunca venden menos del 90%, aunque haya muchos juntos.",
       "riesgo": "El pueblo se empobrece, la desigualdad crece y la legitimidad es baja: la revolución acecha."
     },
     "demagogia": {
