@@ -2853,6 +2853,49 @@ function naveIndustrial(g) {
 }
 // Era digital: supermercado de una planta con fachada de vidrio, letrero en la azotea, aires en el techo, parqueadero
 // con líneas, carros y carritos.
+// Variedad de mercados (pedido de Juan: «en la era digital todos se dibujan como el mismo supermercado»): desde la
+// modernización, cada mercado del pueblo es uno de tres: el de siempre, otra forma de plaza de mercado y la tienda
+// de barrio (granero o minimercado). Se reparten por casilla.
+function tiendaBarrio(g, h, vacio) {
+  const F = caras(.66, .5, 18, -.08), moderno = h >= 5, col = ['#E8C86A', '#9CCBB4', '#E7A98A'][h % 3];
+  sombraCasa(g, F); muros(g, F, col, '#5E5A54'); aleroYdesgaste(g, F);
+  // el local abierto: estantes con productos de colores al fondo
+  hueco(g, F, 'izq', .06, .7, 0, 8.4, '#3E3430');
+  g.save(); poli(g, [F.en('izq', .06, 0), F.en('izq', .7, 0), F.en('izq', .7, 8.4), F.en('izq', .06, 8.4)]); g.clip();
+  const PR = ['#C0392B', '#E7B23C', '#2F7EC0', '#3E9A5A', '#F4F1E8', '#8A5A36'];
+  for (let z = 1.5; z < 8; z += 2.1) { const a = F.en('izq', .07, z), b = F.en('izq', .69, z); g.strokeStyle = '#7A5A3E'; g.lineWidth = .4; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); if (!vacio) for (let k = 0; k < 11; k++) { const q = F.en('izq', .09 + k * .055, z + .3); g.fillStyle = PR[(k + Math.round(z)) % PR.length]; g.fillRect(q[0] - .5, q[1] - 1.5, 1, 1.5); } }
+  g.restore();
+  // mostrador y persiana enrollada arriba
+  { const a = F.en('izq', .06, 8.4), b = F.en('izq', .7, 8.4); rellena(g, [a, b, [b[0], b[1] - 1.2], [a[0], a[1] - 1.2]], '#8A8E92', K.contorno, .3); }
+  puerta(g, F, 'izq', .85, .13, 8.4, '#4A5058', false);
+  // en la acera: bultos, canastos con frutas y, en la era digital, la nevera de gaseosas y las sillas plásticas
+  if (!vacio) { sacos(g, ...P(F.f + .14, F.a + .12)); const c1 = P(F.f + .12, F.a + .36), c2 = P(F.f + .12, F.a + .5); canasto(g, c1[0], c1[1], 1, false); canasto(g, c2[0], c2[1], 3, false); }
+  if (moderno) { const n = caras(.08, .07, 7, F.f + .1, F.b - .06); muros(g, n, '#C0392B', null); rellena(g, [n.en('izq', .15, 1.5), n.en('izq', .85, 1.5), n.en('izq', .85, 6), n.en('izq', .15, 6)], 'rgba(200,230,240,.8)', K.contorno, .3); }
+  // la vivienda arriba
+  ventana(g, F, 'izq', .3, 11.5, .2, 4.5, null, { vidrio: '#7FA6BC', marco: '#F4F1E8', postigos: false }); ventana(g, F, 'izq', .72, 11.5, .2, 4.5, null, { vidrio: '#7FA6BC', marco: '#F4F1E8', postigos: false }); ventana(g, F, 'der', .5, 11.5, .24, 4.5, null, { vidrio: '#7FA6BC', marco: '#F4F1E8', postigos: false });
+  ventana(g, F, 'der', .5, 3, .26, 4.5, null, { vidrio: '#7FA6BC', marco: '#F4F1E8', postigos: false });
+  // toldo de lona sobre la puerta del local
+  { const f = F.f, a = F.a + (F.b - F.a) * .03, b = F.a + (F.b - F.a) * .74, z = 9.6, n = 8, cA = moderno ? '#C0392B' : '#3E6B4A', cB = '#F4F1E8';
+    for (let j = 0; j < n; j++) { const c0 = a + (b - a) * j / n, c1 = a + (b - a) * (j + 1) / n; rellena(g, [P(f, c0, z + 1.6), P(f, c1, z + 1.6), P(f + .12, c1, z), P(f + .12, c0, z)], j % 2 ? cB : cA, null); }
+    g.strokeStyle = K.contorno; g.lineWidth = .35; poli(g, [P(f, a, z + 1.6), P(f, b, z + 1.6), P(f + .12, b, z), P(f + .12, a, z)]); g.stroke(); }
+  letreroAncho(g, F, .08, .7, 16.6, moderno ? '#C0392B' : '#2F5D8A', moderno ? 'MINIMERCADO' : h === 4 ? 'GRANERO EL PROGRESO' : 'GRANERO LA ESPERANZA');
+  if (moderno) pretil(g, F, col); else dosAguas(g, F, 6, { ...MAT.tejaNueva, hastial: col });
+  if (!vacio) genteM(g, [[F.f + .3, F.a + .3], [F.f + .32, F.a + .5]]);
+}
+// Mercado campesino de la era digital: carpas blancas de feria sobre la plaza dura, con letrero.
+function mercadoCampesino(g, vacio) {
+  mercadoToldos(g, 3, vacio);
+  const a = P(-.4, -.42), b = P(-.4, .42); g.strokeStyle = '#5E6670'; g.lineWidth = .7; for (const p of [a, b]) { g.beginPath(); g.moveTo(...p); g.lineTo(p[0], p[1] - 16); g.stroke(); }
+  rellena(g, [[a[0], a[1] - 16], [b[0], b[1] - 16], [b[0], b[1] - 12], [a[0], a[1] - 12]], '#3E9A5A', K.contorno, .35);
+  g.save(); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 14]; g.translate(...m); g.transform(1, (b[1] - a[1]) / (b[0] - a[0]), 0, 1, 0, 0); g.fillStyle = '#F7F1E3'; g.font = 'bold 2.4px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MERCADO CAMPESINO', 0, 0); g.restore();
+}
+function mercadoVariante(g, e, h, k, vacio) {
+  if (h < 3) { mercado2_6(g, e, h, vacio); if (!vacio && h !== 3) vidaMercado(g, [0, 1, 2, 3, 3, 3][h], true); return; } // antes de la modernización, un solo tipo
+  if (k === 2) return tiendaBarrio(g, h, vacio);
+  if (h === 3) return mercadoCubierto(g, 3, vacio); // galpón de mercado
+  if (h === 4) return mercado2_6(g, e, 3, vacio); // plaza de mercado de bóvedas
+  return mercadoCampesino(g, vacio);
+}
 function supermercado(g, vacio) {
   rellena(g, [P(.1, -.5), P(.1, .5), P(.5, .5), P(.5, -.5)], '#5E6266', 'rgba(30,30,30,.3)', .3); // parqueadero
   g.strokeStyle = 'rgba(240,240,230,.8)'; g.lineWidth = .4; for (let k = 0; k <= 8; k++) { const c = -.46 + k * .115; g.beginPath(); g.moveTo(...P(.28, c)); g.lineTo(...P(.46, c)); g.stroke(); }
@@ -3852,7 +3895,9 @@ export function recetasPublicos(e = 1, h = [0, 1, 2, 5][e]) {
     ['sede-oligarquia', 100, 100, 50, 70, comercio],
     ['sede-demagogia', 100, 96, 50, 66, tribuna],
     ['mercado0', 104, 100, 52, 74, (g, e, h) => { mercadoToldos(g, [0, 1, 2, 3, 3, 3][h], false); vidaMercado(g, [0, 1, 2, 3, 3, 3][h], false); }], ['mercado0v', 90, 76, 45, 52, (g, e, h) => mercadoToldos(g, [0, 1, 2, 3, 3, 3][h], true)],
-    ['mercado2', 112, 110, 56, 76, (g, e, h) => { if (h === 5) return supermercado(g, false); mercado2_6(g, e, h, false); if (h !== 3 && h !== 5) vidaMercado(g, [0, 1, 2, 3, 3, 3][h], true); }], ['mercado2v', 100, 96, 50, 68, (g, e, h) => h === 5 ? supermercado(g, true) : mercado2_6(g, e, h, true)]
+    ['mercado2', 112, 110, 56, 76, (g, e, h) => { if (h === 5) return supermercado(g, false); mercado2_6(g, e, h, false); if (h !== 3 && h !== 5) vidaMercado(g, [0, 1, 2, 3, 3, 3][h], true); }], ['mercado2v', 100, 96, 50, 68, (g, e, h) => h === 5 ? supermercado(g, true) : mercado2_6(g, e, h, true)],
+    ['mercado2b', 112, 110, 56, 76, (g, e, h) => mercadoVariante(g, e, h, 1, false)], ['mercado2bv', 100, 96, 50, 68, (g, e, h) => mercadoVariante(g, e, h, 1, true)],
+    ['mercado2c', 104, 104, 52, 76, (g, e, h) => mercadoVariante(g, e, h, 2, false)], ['mercado2cv', 104, 104, 52, 76, (g, e, h) => mercadoVariante(g, e, h, 2, true)]
   ].map(([k, w, alto, ax, ay, f]) => [k, w, alto, ax, ay, g => f(g, e, h)]);
   // La iglesia: capilla de bahareque, iglesia colonial con espadaña, templo de dos torres y templo restaurado.
   return [...L, ...[0, 1, 2, 3].map(k => ['iglesia' + k, 110, 130, 55, 96, g => iglesiaEpoca(g, k)])];

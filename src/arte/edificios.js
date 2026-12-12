@@ -455,7 +455,7 @@ export function figurasDeObra(k, i, etapa, reg, era) {
       if ((i * 7) % 5 === 0) f.push(reg === 'tirania' ? { k: 'bandera-tirania', du: -.18, dv: .3 } : reg === 'demagogia' ? { k: 'bandera-demagogia', du: 0, dv: .36 } : { k: 'bandera-' + reg, du: .22, dv: -.18, z: etapa >= 2 ? 30 : 22 });
       return f;
     }
-    case 'mercado': return [{ k: etapa >= 2 ? 'mercado2' : 'mercado0' }];
+    case 'mercado': return [{ k: etapa >= 2 ? ['mercado2', 'mercado2b', 'mercado2c'][Math.floor(i / 2) % 3] : 'mercado0' }]; // variedad: cada mercado del pueblo con su forma
     case 'iglesia': { const e = era === undefined ? Math.min(etapa, 3) : era; return [{ k: 'iglesia' + e, s: [1.1, 1.2, 1.28, 1.28][e] }]; } // capilla, colonial, dos torres, restaurada: la más grande
     case 'agora': return [{ k: 'sede-' + reg, s: 1.12 }]; // las obras importantes se ven más grandes
     // Fase 8: parque ordenado: la fuente al centro, dos árboles a los lados y setos.
