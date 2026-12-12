@@ -5,7 +5,7 @@ import { P, alturaEn } from '../arte/iso.js';
 import { factorTrabajo } from '../core/sociedad.js';
 import { lienzo } from '../arte/acuarela.js';
 import { reducirMovimiento } from './pantalla.js';
-import { ACCIONES, ritmo, TAM_GENTE } from '../arte/gente.js';
+import { ACCIONES, ritmo, TAM_GENTE, pasoDe } from '../arte/gente.js';
 
 const E = 3;
 // Cada oficio usa un ciclo de cuadros de la hoja de acciones (con la herramienta en la mano).
@@ -51,7 +51,7 @@ export class Oficios {
   }
   poner(w, a) {
     const T = this.scene.T, p = P(w.r, w.c, alturaEn(T, w.r, w.c)), bob = w.o === 'pastor' ? 0 : Math.abs(Math.sin(a)) * -.8;
-    let paso = 0; if (w.o === 'pastor' && w.andando) paso = Math.floor(w.fasePaso) % 4;
+    let paso = 0; if (w.o === 'pastor' && w.andando) paso = pasoDe(w.fasePaso);
     const acc = ACCION[w.o], A = this.scene.pob.A, N = acc && ACCIONES[w.tipo] && ACCIONES[w.tipo][acc], kA = N ? `${w.tipo}_${w.vi}_${acc}_${Math.floor(((a / (Math.PI * 2)) % 1 + 1) % 1 * N)}` : null;
     if (kA && A && A.marcos[kA] && this.scene.textures.exists('acciones')) { if (w.tex !== 'a') { w.img.setTexture('acciones'); w.tex = 'a'; } w.img.setFrame(kA); if (w.herr) w.herr.setVisible(false); w.img.setPosition(p[0], p[1]).setFlipX(!!w.voltear).setDepth(w.r + w.c + .02); return; }
     const f = `${w.tipo}${w.ropa}_${w.vi}_${w.frente ?? 1}_${paso}`; if (this.scene.pob.H.marcos[f]) { if (w.tex === 'a') { w.img.setTexture('personas'); w.tex = 'p'; } w.img.setFrame(f); }

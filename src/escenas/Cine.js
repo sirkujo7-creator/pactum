@@ -2,7 +2,7 @@
 // bajan franjas de cine con un texto y se ve lo que pasa: marchas, procesiones, escándalos, desplazados, tomas
 // armadas, terremotos, lahares y avenidas. Solo muestra lo que ya ocurrió en la lógica (no cambia el balance).
 // Dura unos diez segundos y se queda en pantalla hasta tocar «Continuar» (o Esc, Enter, barra espaciadora). Con "reducir movimiento" no hay escena.
-import { TAM_GENTE } from '../arte/gente.js';
+import { TAM_GENTE, pasoDe } from '../arte/gente.js';
 import { C, plaza, clamp, casillasBorde, bordes } from '../core/index.js';
 import { P } from '../arte/iso.js';
 import { lienzo } from '../arte/acuarela.js';
@@ -259,7 +259,7 @@ export class Cine {
         if (dist < .03) a.ruta.shift();
         else { const v = Math.min(dist, a.vel * dt); a.r += dr / dist * v; a.c += dc / dist * v; a.fase += v * 13; a.frente = (dc + dr) >= 0 ? 1 : 0; a.voltear = (dc - dr) < 0; andando = true; }
       } else if (a.mira) { const dr = a.mira.r - a.r, dc = a.mira.c - a.c; a.frente = (dc + dr) >= 0 ? 1 : 0; a.voltear = (dc - dr) < 0; }
-      const q = this.punto(a.r, a.c), paso = andando ? Math.floor(a.fase) % 4 : (a.mira && Math.floor(this.t * 3 + a.vi) % 4 === 0 ? 1 : 0);
+      const q = this.punto(a.r, a.c), paso = andando ? pasoDe(a.fase) : (a.mira && Math.floor(this.t * 3 + a.vi) % 4 === 0 ? 1 : 0);
       a.img.setFrame(`${a.tipo}_${a.vi}_${a.frente}_${paso}`).setPosition(q[0], q[1]).setFlipX(a.voltear).setDepth(a.r + a.c + .02);
       if (a.ataud) a.extra.setPosition(q[0], q[1] - 15).setFlipX(a.voltear).setDepth(a.r + a.c + .04);
       else if (a.extra) { const fx = this.tipo === 'procesion' ? 3 : this.tipo === 'asedio' ? 4 : 0, fy = this.tipo === 'procesion' ? 10 : this.tipo === 'asedio' ? 7 : 12; a.extra.setPosition(q[0] + (a.voltear ? -fx : fx), q[1] - fy).setDepth(a.r + a.c + .03); }
