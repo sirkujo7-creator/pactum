@@ -48,10 +48,16 @@
     "radio": 4,
     "porMercado": 16,
     "minimo": 0.7,
-    "maximo": 1.6,
+    "maximo": 1.25,
     "leccion": "Un mercado vive de sus clientes: si hay muchos mercados juntos, se reparten la misma gente y cada uno vende menos. Es la ley de la oferta y la demanda: más vendedores que compradores bajan la ganancia de todos.",
     "minimoRegimen": {
       "oligarquia": 0.9
-    }
+    },
+    "porMercadoTerritorio": {
+      "ladera": 10,
+      "canon": 12,
+      "montana": 12
+    },
+    "veredas": "En la montaña el mercado del pueblo también atiende a las veredas: necesita menos clientes del casco."
   }
 }
