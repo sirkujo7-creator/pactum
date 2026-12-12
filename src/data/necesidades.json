@@ -152,8 +152,8 @@
     [
       "rancho1-",
       "casa3-",
-      "casa4-",
-      "casa4-"
+      ["casa4-", "casa5-"],
+      "casa5-"
     ]
   ],
   "textos": {

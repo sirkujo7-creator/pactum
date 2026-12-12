@@ -780,6 +780,90 @@ function casaModerna(g, v, hum, hist) {
   void ETERNIT_C;
 }
 
+// ---------- Casas prósperas de las épocas modernas (pedido de Juan: «las casas modernas se parecen entre sí») ----------
+// Cuatro siluetas propias, distintas de las casas acomodadas: casa campestre de un piso con corredor de columnas,
+// edificio de apartamentos de ladrillo con balcones, casa de conjunto con techo de una sola caída y ventanal, y casa
+// de tres pisos de color vivo con balcón corrido y terraza cubierta. En la era digital llevan paneles solares.
+function panelSolar(g, pts) { rellena(g, pts, '#26405E', '#DCE4EC', .4); g.strokeStyle = 'rgba(200,220,240,.55)'; g.lineWidth = .3; for (const f of [.33, .66]) { const a = [pts[0][0] + (pts[1][0] - pts[0][0]) * f, pts[0][1] + (pts[1][1] - pts[0][1]) * f], b = [pts[3][0] + (pts[2][0] - pts[3][0]) * f, pts[3][1] + (pts[2][1] - pts[3][1]) * f]; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } }
+function barandaFrente(g, f, a, b, z, alto, col = '#3A3634') { g.strokeStyle = col; g.lineWidth = .35; const n = Math.max(6, Math.round((b - a) * 30)); for (let k = 0; k <= n; k++) { const c = a + (b - a) * k / n; g.beginPath(); g.moveTo(...P(f, c, z)); g.lineTo(...P(f, c, z + alto)); g.stroke(); } g.lineWidth = .7; g.beginPath(); g.moveTo(...P(f, a, z + alto)); g.lineTo(...P(f, b, z + alto)); g.stroke(); }
+function seto(g, f, a, b, alto = 3) { const n = Math.round((b - a) * 16); for (let k = 0; k <= n; k++) { const q = P(f, a + (b - a) * k / n, alto * .5); g.fillStyle = k % 2 ? '#4E7A3A' : '#5E8B42'; g.beginPath(); g.ellipse(q[0], q[1], 2.4, alto * .7, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(160,200,110,.35)'; for (let k = 0; k <= n; k += 2) { const q = P(f, a + (b - a) * k / n, alto); g.beginPath(); g.ellipse(q[0] - .6, q[1] + .4, 1.2, .6, 0, 0, 7); g.fill(); } }
+function casaProspera(g, v, hum, hist) {
+  const R = mulberry(733 + v * 41), vid = { vidrio: '#7FA6BC', marco: '#F4F1E8', postigos: false }, digital = hist >= 5;
+  if (v === 0) { // casa campestre: un piso largo, corredor de columnas blancas, techo de teja a cuatro aguas con alero ancho
+    const F = caras(.7, .4, 12, -.1), T = caras(.84, .6, 12, -.04);
+    sombraCasa(g, T);
+    rellena(g, [P(T.f, T.a, 0), P(T.f, T.b, 0), P(F.f, T.b, 0), P(F.f, T.a, 0)], '#C98A62', 'rgba(70,40,25,.4)', .3); // piso de baldosa del corredor
+    g.strokeStyle = 'rgba(90,50,30,.35)'; g.lineWidth = .25; for (let k = 1; k < 10; k++) { const c = T.a + (T.b - T.a) * k / 10; g.beginPath(); g.moveTo(...P(T.f, c, 0)); g.lineTo(...P(F.f, c, 0)); g.stroke(); }
+    muros(g, F, '#F2EEE6', '#8A5A3A'); if (hum) humedad(g, F, R, '#C8C0B0');
+    puerta(g, F, 'izq', .5, .13, 9, '#6E4A2E', false);
+    for (const u of [.18, .82]) ventana(g, F, 'izq', u, 3.5, .2, 5.5, null, { ...vid, marco: '#6E4A2E' });
+    ventana(g, F, 'der', .5, 3.5, .3, 5.5, null, { ...vid, marco: '#6E4A2E' });
+    for (const u of [.03, .36, .64, .97]) { const a = P(T.f - .03, T.a + (T.b - T.a) * u, 0), b = P(T.f - .03, T.a + (T.b - T.a) * u, 12); rellena(g, [[a[0] - .9, a[1]], [a[0] + .9, a[1]], [b[0] + .9, b[1]], [b[0] - .9, b[1]]], '#F4F0E8', 'rgba(60,50,40,.4)', .3); } // columnas
+    cuatroAguas(g, T, 8, { ...MAT.tejaNueva });
+    if (digital) panelSolar(g, [P(T.f - .02, T.a + .12, 13), P(T.f - .02, T.a + .4, 13), P((T.f + T.t) / 2 + .06, T.a + .4, 18.5), P((T.f + T.t) / 2 + .06, T.a + .12, 18.5)]);
+    seto(g, T.f + .2, T.a + .05, T.b - .3);
+    { const p = P(T.f + .25, T.b + .02); carroCasa(g, p[0] + 3, p[1] + 1, ['#2F5D8A', '#E8E4DA', '#3A3A3A'][hist % 3]); }
+    materas(g, [P(T.f - .05, T.a + .2), P(T.f - .05, T.a + .75)]);
+    return;
+  }
+  if (v === 1) { // edificio de apartamentos: cuatro pisos de ladrillo, balcones de concreto, portería y tanque arriba
+    const F = caras(.5, .44, 40, -.08); sombraCasa(g, F);
+    muros(g, F, K.ladrillo, null, { ladrillo: true }); if (hum) humedad(g, F, R, K.ladrilloOsc);
+    for (let piso = 0; piso < 4; piso++) {
+      const z = piso * 10;
+      { const a = F.en('izq', 0, z), b = F.en('izq', 1, z), c = F.en('der', 1, z); rellena(g, [a, b, [b[0], b[1] - 1], [a[0], a[1] - 1]], '#C8C2B6', null); rellena(g, [b, c, [c[0], c[1] - 1], [b[0], b[1] - 1]], '#9E988C', null); } // placa de cada piso
+      if (piso === 0) { hueco(g, F, 'izq', .12, .4, 0, 8, 'rgba(150,190,210,.9)'); g.strokeStyle = '#E8E4DA'; g.lineWidth = .4; const a = F.en('izq', .26, 0), b = F.en('izq', .26, 8); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); rellena(g, [P(F.f, F.a + .02, 9), P(F.f, F.a + .24, 9), P(F.f + .1, F.a + .24, 9), P(F.f + .1, F.a + .02, 9)], '#D8D4CC', 'rgba(50,40,30,.4)', .3); ventana(g, F, 'izq', .72, 3, .3, 4.5, null, vid); }
+      else {
+        ventana(g, F, 'izq', .28, z + 3, .3, 5, null, vid); ventana(g, F, 'izq', .76, z + 3, .2, 5, null, vid);
+        const f = F.f, a = F.a + .03, b = F.a + (F.b - F.a) * .52, zz = z + 1.2, sal = .09; // balcón con baranda
+        rellena(g, [P(f, a, zz), P(f, b, zz), P(f + sal, b, zz), P(f + sal, a, zz)], '#D8D4CC'); rellena(g, [P(f + sal, a, zz), P(f + sal, b, zz), P(f + sal, b, zz - 1.1), P(f + sal, a, zz - 1.1)], '#A8A296', null);
+        barandaFrente(g, f + sal, a, b, zz, 3.6);
+        if (R() < .6) materas(g, [P(f + sal * .5, a + .05, zz)]);
+      }
+      ventana(g, F, 'der', .3, z + 3, .18, 5, null, vid); ventana(g, F, 'der', .72, z + 3, .18, 5, null, vid);
+    }
+    terraza(g, F, '#C8C2B6', { limpio: true });
+    { const H = F.z0 + F.H + 2.6, q = P(F.t + .14, F.b - .14, H); cilindro(g, q[0], q[1], 3, 5.6, '#2E2E30', { arriba: 2.8, aros: 3, tapa: '#3E3E42' }); }
+    if (digital) { const d = P(F.t + .14, F.a + .16, F.H + 2.6); parabolica(g, d[0], d[1]); }
+    return;
+  }
+  if (v === 2) { // casa de conjunto: dos pisos, blanca con un muro de ladrillo, techo de una sola caída, ventanal y antejardín
+    const F = caras(.6, .46, 20, -.08); sombraCasa(g, F);
+    rellena(g, [P(F.f + .24, F.a - .06, 0), P(F.f + .24, F.b + .06, 0), P(F.f, F.b + .06, 0), P(F.f, F.a - .06, 0)], '#7EA34E', null); // prado del antejardín
+    muros(g, F, '#F4F2EC', '#7A746A'); if (hum) humedad(g, F, R, '#C8C0B0');
+    { const a = F.en('izq', .6, 0), b = F.en('izq', 1, 0), c = F.en('izq', 1, 20), d = F.en('izq', .6, 20); rellena(g, [a, b, c, d], K.ladrillo, null); g.strokeStyle = 'rgba(240,225,200,.5)'; g.lineWidth = .3; for (let z = 1.6; z < 20; z += 1.6) { const p = F.en('izq', .6, z), q = F.en('izq', 1, z); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } } // muro de ladrillo a la vista
+    ventana(g, F, 'izq', .3, 1.5, .42, 7.5, null, { ...vid, marco: '#3A3634' }); // ventanal de la sala
+    puerta(g, F, 'izq', .8, .13, 8.5, '#3A3634', false);
+    ventana(g, F, 'izq', .3, 12, .34, 5.5, null, { ...vid, marco: '#3A3634' }); ventana(g, F, 'izq', .8, 12, .14, 5.5, null, { ...vid, marco: '#3A3634' }); ventana(g, F, 'der', .45, 12, .3, 5.5, null, { ...vid, marco: '#3A3634' }); ventana(g, F, 'der', .45, 3, .3, 5, null, { ...vid, marco: '#3A3634' });
+    // techo de una sola caída, más alto atrás
+    const H = F.z0 + F.H, o = .06, f = F.f + o, t = F.t - o, a = F.a - o, b = F.b + o;
+    rellena(g, [P(F.f, F.b, H), P(F.t, F.b, H), P(F.t, F.b, H + 6), P(F.f, F.b, H + 1.4)], '#DCD8CE');
+    const techo = [P(f, a, H + 1.4), P(f, b, H + 1.4), P(t, b, H + 6.4), P(t, a, H + 6.4)];
+    rellena(g, techo, grad(g, 0, techo[0][1], 0, techo[3][1], [[0, '#5E6468'], [1, '#7E868A']]));
+    g.strokeStyle = 'rgba(30,30,34,.35)'; g.lineWidth = .3; for (let k = 1; k < 12; k++) { const c = a + (b - a) * k / 12; g.beginPath(); g.moveTo(...P(f, c, H + 1.4)); g.lineTo(...P(t, c, H + 6.4)); g.stroke(); } // lámina con pestañas
+    rellena(g, [P(f, a, H + 1.4), P(f, b, H + 1.4), P(f, b, H + .4), P(f, a, H + .4)], '#3E4448', null);
+    if (digital) panelSolar(g, [P(f - .06, a + .08, H + 2), P(f - .06, a + .34, H + 2), P(t + .1, a + .34, H + 5.6), P(t + .1, a + .08, H + 5.6)]);
+    seto(g, F.f + .24, F.a - .04, F.b + .04, 2.6);
+    { const p = P(F.f + .3, F.b + .14); g.strokeStyle = '#6A5A4A'; g.lineWidth = .7; g.beginPath(); g.moveTo(...p); g.lineTo(p[0], p[1] - 9); g.stroke(); g.fillStyle = '#4E8A3A'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(p[0] + (R() - .5) * 5, p[1] - 9 - R() * 4, 3, 2, 0, 0, 7); g.fill(); } } // arbolito del antejardín
+    return;
+  }
+  // v3: tres pisos de color vivo, balcón corrido en el segundo y terraza cubierta con lámina en el tercero
+  const col = ['#D8644A', '#4FA3A5', '#E0B040', '#7A6AB0'][hist % 4];
+  const F = caras(.56, .46, 24, -.08), F1 = caras(.56, .46, 8, -.08);
+  sombraCasa(g, F); muros(g, F, col, '#5E5A54'); if (hum) humedad(g, F, R, '#8A8478');
+  hueco(g, F1, 'izq', .08, .5, 0, 7.5, '#6E7378'); g.strokeStyle = 'rgba(40,45,50,.5)'; g.lineWidth = .3; for (let z = .8; z < 7.5; z += 1) { const a = F1.en('izq', .08, z), b = F1.en('izq', .5, z); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } // garaje con puerta enrollable
+  puerta(g, F1, 'izq', .75, .14, 7.5, '#3A3634', false);
+  ventana(g, F, 'der', .5, 3, .22, 4.5, null, vid);
+  for (const z of [10, 18]) { ventana(g, F, 'izq', .28, z, .26, 5, null, vid); ventana(g, F, 'izq', .72, z, .2, 5, null, vid); ventana(g, F, 'der', .5, z, .22, 5, null, vid); }
+  { const f = F.f, a = F.a - .02, b = F.b + .02, z = 8.6, sal = .1; rellena(g, [P(f, a, z), P(f, b, z), P(f + sal, b, z), P(f + sal, a, z)], '#D8D4CC'); rellena(g, [P(f + sal, a, z), P(f + sal, b, z), P(f + sal, b, z - 1.1), P(f + sal, a, z - 1.1)], '#A8A296', null); barandaFrente(g, f + sal, a, b, z, 3.4, '#E8E4DA'); materas(g, [P(f + sal * .5, a + .1, z), P(f + sal * .5, b - .12, z)]); } // balcón corrido
+  terraza(g, F, col, { limpio: true });
+  { const H = F.z0 + F.H + 2.6, a = F.a + .04, m = F.a + (F.b - F.a) * .55, f = F.f - .04, t = F.t + .04;
+    for (const [r, c] of [[f, a], [f, m], [t, a], [t, m]]) { const p = P(r, c, H), q = P(r, c, H + 7); g.strokeStyle = '#3A3634'; g.lineWidth = .7; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); }
+    rellena(g, [P(f, a, H + 7), P(f, m, H + 7), P(t, m, H + 8.5), P(t, a, H + 8.5)], 'rgba(200,225,215,.62)', 'rgba(60,70,70,.5)', .35); // teja traslúcida
+    const q = P(t + .1, F.b - .14, H); cilindro(g, q[0], q[1], 2.8, 5.2, '#2E2E30', { arriba: 2.6, aros: 3, tapa: '#3E3E42' });
+    if (digital) { const d = P(f, F.b - .1, H); parabolica(g, d[0], d[1]); } }
+}
+
 // ---------- El rancho (nivel de vida más bajo; idea de Anno) ----------
 // moderno false: bahareque crudo sin cal y techo de paja, con fogón de leña afuera (épocas antiguas).
 // moderno true: tablas y techo de zinc oxidado con piedras encima, caneca de agua y un plástico de remiendo.
@@ -832,6 +916,7 @@ export function recetasCasas(hist) {
   [[0, 'casa0-', 70, 52], [1, 'casa2-', 84, 64], [2, 'casa3-', 84, 64], [3, 'casa4-', 96, 74]].forEach(([era, k, alto, ay]) => {
     for (let v = 0; v < 4; v++) for (const hum of [false, true]) L.push([k + v + (hum ? 'h' : ''), 88, alto, 44, ay, g => casa(g, era, v, hum, hist === undefined ? [0, 1, 2, 5][era] : hist)]);
   });
+  for (let v = 0; v < 4; v++) for (const hum of [false, true]) L.push(['casa5-' + v + (hum ? 'h' : ''), 88, 108, 44, 84, g => (hist === undefined || hist >= 3 ? casaProspera(g, v, hum, hist === undefined ? 5 : hist) : casa(g, 3, v, hum, hist))]); // casa próspera de las épocas modernas
   for (const [m, k] of [[false, 'rancho0-'], [true, 'rancho1-']]) for (let v = 0; v < 4; v++) L.push([k + v, 88, 56, 44, 44, g => rancho(g, m, v)]); // nivel de vida más bajo
   return L;
 }
