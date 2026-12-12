@@ -28,8 +28,9 @@
         "palmas": true
       },
       "efectos": {
-        "fincas": 0.03,
-        "comercio": 0.02
+        "fincas": 0.01,
+        "comercio": 0.0,
+        "costoHab": 0.03
       }
     },
     "ladera": {
@@ -114,8 +115,9 @@
         "cardones": true
       },
       "efectos": {
-        "fincas": 0.05,
-        "comercio": 0.04
+        "fincas": 0.02,
+        "comercio": 0.0,
+        "costoHab": 0.035
       }
     }
   }

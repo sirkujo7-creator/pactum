@@ -58,7 +58,8 @@ export function clientelaMercado(S, i) {
   let clientes = 0;
   for (const h of casas) { if (!cerca(S, h, i, Q.radio)) continue; const n = mercados.filter(m => cerca(S, h, m, Q.radio)).length || 1; clientes += porCasa / n; }
   clientes = Math.round(clientes);
-  return { clientes, necesita: Q.porMercado, factor: Math.max((Q.minimoRegimen || {})[S.reg] ?? Q.minimo, Math.min(Q.maximo, clientes / Q.porMercado)), otros: mercados.filter(m => m !== i && cerca(S, m, i, Q.radio * 2)).length };
+  const necesita = (Q.porMercadoTerritorio || {})[S.terr] || Q.porMercado; // en la montaña el mercado atiende también a las veredas
+  return { clientes, necesita, factor: Math.max((Q.minimoRegimen || {})[S.reg] ?? Q.minimo, Math.min(Q.maximo, clientes / necesita)), otros: mercados.filter(m => m !== i && cerca(S, m, i, Q.radio * 2)).length };
 }
 export function factorClientela(S, i) { const c = clientelaMercado(S, i); return c ? c.factor : 1; }
 // Aviso al construir: cuántas casas quedan junto a una molestia nueva o a un parque nuevo.
