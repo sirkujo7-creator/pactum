@@ -43,5 +43,15 @@
     "mercadoCerca": "Junto a las fincas: vende más fresco ({pct}% más).",
     "partesParque": "Parques cerca de las casas",
     "partesMolestia": "Fábricas, minas o cuarteles pegados a las casas"
+  },
+  "clientela": {
+    "radio": 4,
+    "porMercado": 16,
+    "minimo": 0.7,
+    "maximo": 1.6,
+    "leccion": "Un mercado vive de sus clientes: si hay muchos mercados juntos, se reparten la misma gente y cada uno vende menos. Es la ley de la oferta y la demanda: más vendedores que compradores bajan la ganancia de todos.",
+    "minimoRegimen": {
+      "oligarquia": 0.9
+    }
   }
 }

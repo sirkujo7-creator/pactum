@@ -13,7 +13,7 @@ import {
   vecindadActiva, vecindarioDe, bonoFabrica, bonoMercado, rasgosActivos, rasgoPendiente, opcionesRasgo, elegirRasgo, rasgosElegidos, fiestaDelPueblo, todasLasLeyes as leyesTodas,
   familiasActivas, estadoFamilias, cartaRecibida, cartasRecibidas, datosFamilia, datosObjeto, miembrosFamilia, listaFamilias, listaObjetos, epilogo, representantes,
   deSuEpoca, consultaDe, faltanRequisitos, habitante, habitantesActivos, vivos, padron, biografia, suenoDe, familiaDe, oficioHabitante, edadDe, conocer, personalActivo, necesidadPersonal, personal, factorPersonal, costoContratar, contratar,
-  talaActiva, estadoTala, cambiarTala,
+  talaActiva, estadoTala, cambiarTala, clientelaMercado,
 } from '../core/index.js';
 import { montarCarta, fichaLugar } from './mundo.js';
 import { pintarPlano, casillaPlano, USOS, usoDe, capasPlano, leyendaPlano } from './plano.js';
@@ -899,6 +899,7 @@ export class Interfaz {
       const nr = !x.ob ? nombreReal(S, i) : null; if (nr) hijos.push(el('span', { class: 'placa', style: 'grid-column:1/-1', html: `<b>📍 ${C.PLACAS.nombresTitulo}:</b> ${nr}` })); const placa = placaDe(S, x.b), vs = versoDe(x.b); if (placa) hijos.push(el('span', { class: 'placa', style: 'grid-column:1/-1', html: `<b>🪧 ${C.PLACAS.titulo}</b> ${placa}${vs ? `<br><i class="verso-placa">«${vs.texto}» — ${vs.autor}, ${vs.obra}</i>` : ''}` }));
       if (x.b === 'taller' && industriaActiva(S) && !x.ob) hijos.push(this.fichaFabrica(i)); // fase 11
       if (x.b === 'aserradero' && talaActiva(S) && !x.ob) hijos.push(this.fichaTala(i)); // tala con madera limitada y renovable
+      if (x.b === 'mercado' && !x.ob) { const q = clientelaMercado(S, i); if (q) hijos.push(this.fichaClientela(q)); } // el mercado vive de sus clientes
       notaProb();
       const suelo = this.textoSuelo(i);
       if (suelo) hijos.push(el('span', { class: 'suelo', text: suelo }));
@@ -1675,6 +1676,11 @@ export class Interfaz {
     return T.insumo.replace('{insumo}', nombreInsumo(pr)).replace('{tiene}', I.tiene).replace('{necesita}', I.necesita);
   }
   // Tala del aserradero: cuánta madera queda alrededor y el modo (sostenible o intensiva).
+  fichaClientela(q) {
+    const Q = C.VECINDAD.clientela, pct = Math.round(q.factor * 100), malo = q.factor < .9;
+    const txt = `<b>🧺 Clientela:</b> unos ${q.clientes} vecinos compran aquí (un mercado necesita ${q.necesita}). Vende al <b class="${malo ? 'neg' : ''}">${pct}%</b>${q.otros ? ` y compite con ${q.otros} mercado${q.otros > 1 ? 's' : ''} cerca` : ''}.${malo ? ' Más casas alrededor o menos mercados juntos lo harían rendir más.' : ''}`;
+    return el('div', { class: 'aporte', style: 'grid-column:1/-1' }, [el('span', { html: `${txt}<br><small>${Q.leccion}</small>` })]);
+  }
   fichaTala(i) {
     const S = this.S, T = C.MAT.tala, E = estadoTala(S, i), M = T.modos[E.modo];
     const linea = E.anios === null ? T.textos.fichaSiempre.replace('{m}', E.m) : T.textos.ficha.replace('{m}', E.m).replace('{a}', E.anios);

@@ -46,6 +46,21 @@ export function bonoMercado(S, i) {
   const F = K().cercania.mercado;
   return obrasCerca(S, i, ['cultivo', 'cafetal'], F.radio).length ? F.bono : 0;
 }
+// Clientela del mercado (pedido de Juan: «construir muchos mercados es demasiado fácil»): cada casa reparte a sus
+// habitantes entre los mercados que tiene a menos de 'radio' casillas; un mercado rinde según los clientes que le tocan
+// frente a los que necesita (porMercado), entre 'minimo' (los que pasan por la calle) y 'maximo' (un mercado lleno).
+export function clientelaMercado(S, i) {
+  if (!vecindadActiva(S) || !K().clientela) return null;
+  const Q = K().clientela, casas = [], mercados = [];
+  S.map.forEach((x, j) => { if (!sirve(x)) return; if (x.b === 'casa') casas.push(j); else if (x.b === 'mercado') mercados.push(j); });
+  if (!mercados.includes(i)) mercados.push(i); // al elegir dónde construir: cuenta el mercado nuevo
+  const porCasa = S.pop / Math.max(1, casas.length);
+  let clientes = 0;
+  for (const h of casas) { if (!cerca(S, h, i, Q.radio)) continue; const n = mercados.filter(m => cerca(S, h, m, Q.radio)).length || 1; clientes += porCasa / n; }
+  clientes = Math.round(clientes);
+  return { clientes, necesita: Q.porMercado, factor: Math.max((Q.minimoRegimen || {})[S.reg] ?? Q.minimo, Math.min(Q.maximo, clientes / Q.porMercado)), otros: mercados.filter(m => m !== i && cerca(S, m, i, Q.radio * 2)).length };
+}
+export function factorClientela(S, i) { const c = clientelaMercado(S, i); return c ? c.factor : 1; }
 // Aviso al construir: cuántas casas quedan junto a una molestia nueva o a un parque nuevo.
 export function avisoVecindad(S, i, k) {
   if (!vecindadActiva(S)) return '';
