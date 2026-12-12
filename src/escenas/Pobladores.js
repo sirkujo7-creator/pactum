@@ -20,9 +20,9 @@ const VAIVEN = new Set(['tender', 'tocar']);
 // Quien se sienta a tomar tinto o a leer el periódico casi no se mueve: un sorbo o una página cada tantos segundos.
 const PAUSADO = { tinto: [7, .25], periodico: [9, .3] };
 // Cuánto se queda cada quien en su lugar (segundos: mínimo y lo que puede sumar al azar).
-const ESPERA = { trabajo: [12, 10], plaza: [12, 14], juego: [9, 7], luto: [30, 25], busqueda: [30, 25], enfermo: [30, 25], protesta: [30, 25], desempleo: [30, 25], fila: [30, 25], lustrar: [30, 25], serenata: [30, 25], misa: [18, 10], mercadeo: [18, 10], agua: [10, 8], tinto: [20, 12], lavar: [18, 8], tender: [10, 6], gallinas: [9, 6], periodico: [22, 12], trompo: [10, 6], lleva: [.2, .5], futbol: [.3, 1], paseo: [.6, 1.2], tertulia: [15, 10], faroles: [14, 8], pila: [6, 4], alero: [12, 14], recoger: [3, 2], entrega: [4, 3], banca: [18, 16], comprar: [3, 3], cliente: [3, 3], tienda: [14, 10], domino: [25, 20], mirarJuego: [12, 10], tejo: [20, 15], recostado: [20, 15], pozo: [7, 4], alberca: [14, 8], huerta: [12, 8], sombra: [14, 10], columpio: [10, 8], balancin: [10, 8] };
+const ESPERA = { trabajo: [12, 10], plaza: [12, 14], juego: [9, 7], luto: [30, 25], busqueda: [30, 25], enfermo: [30, 25], protesta: [30, 25], desempleo: [30, 25], fila: [30, 25], lustrar: [30, 25], serenata: [30, 25], retreta: [30, 25], oyente: [18, 12], misa: [18, 10], mercadeo: [18, 10], agua: [10, 8], tinto: [20, 12], lavar: [18, 8], tender: [10, 6], gallinas: [9, 6], periodico: [22, 12], trompo: [10, 6], lleva: [.2, .5], futbol: [.3, 1], paseo: [.6, 1.2], tertulia: [15, 10], faroles: [14, 8], pila: [6, 4], alero: [12, 14], recoger: [3, 2], entrega: [4, 3], banca: [18, 16], comprar: [3, 3], cliente: [3, 3], tienda: [14, 10], domino: [25, 20], mirarJuego: [12, 10], tejo: [20, 15], recostado: [20, 15], pozo: [7, 4], alberca: [14, 8], huerta: [12, 8], sombra: [14, 10], columpio: [10, 8], balancin: [10, 8] };
 // Lo que hace cada quien según el lugar al que llegó (además de los oficios del edificio).
-const HACE = { busqueda: 'foto', desempleo: 'sentado', fila: 'esperar', lustrar: 'lustrar', agua: 'balde', misa: 'rezar', serenata: 'tocar', tinto: 'tinto', lavar: 'lavar', tender: 'tender', gallinas: 'gallinas', periodico: 'periodico', trompo: 'trompo', pila: 'balde', domino: 'jugarMesa', recostado: 'recostado', tejo: 'tejo', pozo: 'sacarAgua', alberca: 'restregar', huerta: 'huerta' };
+const HACE = { busqueda: 'foto', desempleo: 'sentado', fila: 'esperar', lustrar: 'lustrar', agua: 'balde', misa: 'rezar', serenata: 'tocar', retreta: 'tocar', tinto: 'tinto', lavar: 'lavar', tender: 'tender', gallinas: 'gallinas', periodico: 'periodico', trompo: 'trompo', pila: 'balde', domino: 'jugarMesa', recostado: 'recostado', tejo: 'tejo', pozo: 'sacarAgua', alberca: 'restregar', huerta: 'huerta' };
 const SOCIAL = new Set(['plaza', 'contento', 'tertulia', 'faroles', 'tienda', 'sombra', 'mirarJuego']);
 // Obras con alero donde la gente se resguarda de la lluvia.
 const SIN_ALERO = new Set(['cultivo', 'cafetal', 'parque', 'mina', 'cantera', 'fundacion', 'cementerio', 'cancha', 'estadio', 'acueducto']);
@@ -168,6 +168,9 @@ export class Pobladores {
     const a = (q, lugar) => ({ ...q, lugar });
     const S0 = this.scene.S, miedo = vocesActivas(S0) && inseguridad(S0) >= 50; // con inseguridad alta la gente se encierra temprano
     if (d > .82 && this.serenata(f)) return this.serenata(f);
+    // Lo bueno también se ve (pedido de Juan): con el pueblo seguro, de noche hay quien sale a pasear alrededor de la plaza.
+    if (d > .8 && d < .9 && f.destino === 'paseo' && f.plan && f.plan.length) { const q = f.plan.shift()(); if (q) return q; } // sigue la vuelta a la plaza
+    if (d > .8 && d < .88 && f.destino !== 'paseo') { const q = this.paseoNocturno(f); if (q) return q; }
     // De noche, un rato bajo los faroles de la plaza antes de entrar.
     if (d > .8 && d < .87 && !miedo && vocesActivas(S0) && Math.random() < .8) { const q = this.faroles(f); if (q) return q; }
     // De noche, los señores se quedan un rato conversando frente a la tienda de la esquina.
@@ -176,6 +179,8 @@ export class Pobladores {
     // Recados de varias partes (ir por tablas y volver al taller, lavar y luego tender…).
     if (f.plan && f.plan.length) { const q = f.plan.shift()(); if (q) return q; }
     const rut = this.rutina(f, d); if (rut) return rut;
+    // Lo bueno también se ve: con el pueblo contento, en la tarde hay retreta en la plaza (músicos y gente que escucha).
+    const ret = this.retreta(f, d); if (ret) return ret;
     // Reacciones a lo que pasa (animación, tanda 2): luto en la plaza y gente que acude al hospital en una epidemia.
     const S = this.scene.S;
     // Tanda 3: con el aguacero de La Niña o el año de un terremoto o una erupción, muchos corren a refugiarse en casa.
@@ -194,6 +199,8 @@ export class Pobladores {
     // Actividades de cada oficio (pedido de Juan: una ciudad más natural): tinto, lavar, tender, gallinas, recados…
     const act = this.actividad(f, d); if (act) return act;
     // Los niños sin escuela (o de tarde) juegan: ronda, trompo, la lleva o fútbol en la cancha.
+    // Con inseguridad, los niños no juegan en la calle: se quedan en casa (lo bueno y lo malo se ve en ellos).
+    if (p.tipo === 'nino' && (p.trabajo === null || d > .55) && vocesActivas(S) && inseguridad(S) >= 55 && Math.random() < .7) return { ...this.centro(p.casa, .2), casa: true };
     if (p.tipo === 'nino' && (p.trabajo === null || d > .55) && Math.random() < .75) { const j = this.juego(f); if (j) return j; }
     if (d > .55 && Math.random() < .3 && p.plaza >= 0) return this.alCorrillo(f);
     if (p.trabajo !== null && Math.random() < .8) return { ...a(this.puestoDe(f), 'trabajo'), carga: p.tipo === 'nino' && S.map[p.trabajo].b === 'escuela' ? 'cuaderno' : undefined };
@@ -229,6 +236,32 @@ export class Pobladores {
     if (dia === 1 && d > .3 && d < .6 && p.tipo !== 'nino' && Math.random() < .45) { const m = S.map.findIndex(x => x.b === 'mercado' && !x.ob); if (m >= 0) return { ...this.centro(m, .9), lugar: 'mercadeo', mira: { r: Math.floor(m / N) + .5, c: m % N + .5 }, carga: p.tipo === 'campesina' ? 'canastoV' : null, luego: p.tipo === 'campesina' ? 'canasto' : p.tipo === 'elite' ? null : 'bulto' }; } // se va con el canasto vacío y vuelve con el mercado
     if (S.hap >= 65 && Math.random() < .15) return { ...this.alCorrillo(f), lugar: 'contento' };
     return null;
+  }
+  // Retreta: si el pueblo está contento (ánimo de 66 o más) y no hay luto ni protesta, en la tarde de un día sí y otro
+  // no tres músicos tocan en el borde de la plaza y un corrillo los escucha. Si el ánimo baja, la música se calla.
+  retreta(f, d) {
+    const S = this.scene.S, p = f.p;
+    if (!vocesActivas(S) || S.hap < 66 || d < .55 || d > .78 || (this.dias || 0) % 2 === 0 || lutoVisible(S) || this.protesta() || this.lluvia() || this.peligro()) return null;
+    const pl = plazaDe(S); if (pl < 0) return null;
+    if (!this._retreta || this._retreta.dia !== this.dias) {
+      const L = this.figuras.filter(x => (x.p.tipo === 'artesano' || x.p.tipo === 'campesino') && x.p.semilla >= .55 && x.p.semilla < .8).slice(0, 3).map(x => x.p.id);
+      this._retreta = { dia: this.dias, ids: L };
+    }
+    const N = this.scene.T.N, r = Math.floor(pl / N), c = pl % N, cen = { r: r + .5, c: c + .5 }, mus = { r: r + 1.05, c: c + .5 };
+    const k = this._retreta.ids.indexOf(p.id);
+    if (k >= 0) return { r: mus.r + (k - 1) * .05, c: mus.c + (k - 1) * .2, lugar: 'retreta', mira: cen };
+    if (p.tipo === 'nino' || p.semilla < .6 || p.semilla >= .95 || Math.random() < .35) return null;
+    const an = Math.PI * (.15 + .7 * ((p.id * .37) % 1)); // en semicírculo frente a los músicos
+    return { r: mus.r - Math.sin(an) * .42, c: mus.c + Math.cos(an) * .42, lugar: 'oyente', mira: mus };
+  }
+  // Paseo nocturno: con faroles (plaza mayor o más) e inseguridad baja (menos de 35), algunos adultos dan la vuelta a
+  // la plaza antes de entrar. Con miedo, nadie sale.
+  paseoNocturno(f) {
+    const S = this.scene.S, p = f.p;
+    if (!vocesActivas(S) || S.stage < 1 || p.plaza < 0 || p.tipo === 'nino' || p.semilla < .82 || p.semilla >= .95 || inseguridad(S) >= 35 || this.lluvia() || Math.random() < .3) return null;
+    const N = this.scene.T.N, r = Math.floor(p.plaza / N), c = p.plaza % N, E2 = [[-.14, -.14], [-.14, 1.14], [1.14, 1.14], [1.14, -.14]], k0 = p.id % 4;
+    const pt = k => ({ r: r + E2[(k0 + k) % 4][0], c: c + E2[(k0 + k) % 4][1], lugar: 'paseo' });
+    f.plan = [1, 2, 3, 4].map(k => () => pt(k)); return pt(0);
   }
   // Serenata: en las épocas antiguas, de noche, tres músicos con tiple frente a una casa (los mismos cada noche).
   serenata(f) {
@@ -452,23 +485,33 @@ export class Pobladores {
     if (!llego) return null;
     const nodos = [];
     for (let i = de.get(fin); i !== ini && i !== undefined; i = de.get(i)) nodos.unshift(i);
-    // Solo los quiebres (los tramos rectos se recorren de un tirón), con el carril de cada quien.
-    const o = f.carril * .5, pts = [];
-    nodos.forEach((i, k) => {
-      const a = k ? nodos[k - 1] : ini, b = k < nodos.length - 1 ? nodos[k + 1] : fin;
-      if (b - i === i - a) return;
-      pts.push({ r: Math.floor(i / G) / 2 + o, c: i % G / 2 - o });
-    });
+    // Andar que fluye (pedido de Juan): en vez de seguir la cuadrícula en escalera, se va derecho de un punto a otro
+    // mientras la línea no pase por nada peor que lo que ya pisaba la ruta (así quien va por la calle sigue en la calle).
+    const cadena = [ini, ...nodos, fin], cst = i => (i === ini || i === fin ? 1 : costo[i]);
+    const libre = (a, b, tope) => {
+      const ar = Math.floor(a / G), ac = a % G, br = Math.floor(b / G), bc = b % G, n = Math.ceil(Math.hypot(br - ar, bc - ac) * 3);
+      for (let k = 1; k < n; k++) { const R = Math.round(ar + (br - ar) * k / n), C = Math.round(ac + (bc - ac) * k / n), q = R * G + C; if (q !== ini && q !== fin && !(costo[q] <= tope)) return false; }
+      return true;
+    };
+    const claves = [];
+    for (let a = 0; a < cadena.length - 1;) {
+      let b = Math.min(cadena.length - 1, a + 24);
+      for (; b > a + 1; b--) { let tope = 0; for (let k = a; k <= b; k++) tope = Math.max(tope, cst(cadena[k])); if (libre(cadena[a], cadena[b], tope)) break; }
+      claves.push(cadena[b]); a = b;
+    }
+    // Con el carril de cada quien (dos que van al mismo sitio no se pisan).
+    const o = f.carril * .5, pts = claves.slice(0, -1).map(i => ({ r: Math.floor(i / G) / 2 + o, c: i % G / 2 - o }));
     pts.push(d);
-    // Esquinas en curva: cada quiebre se cambia por dos puntos un poco antes y un poco después.
+    // Esquinas en curva: cada quiebre se dobla en un arco (cuatro puntos), no en un giro seco.
     const suave = [];
     let prev = { r: f.r, c: f.c };
     pts.forEach((q, k) => {
       const sig = pts[k + 1];
       if (!sig) { suave.push(q); return; }
-      const l1 = Math.hypot(q.r - prev.r, q.c - prev.c), l2 = Math.hypot(sig.r - q.r, sig.c - q.c), s = Math.min(.18, l1 / 2, l2 / 2);
+      const l1 = Math.hypot(q.r - prev.r, q.c - prev.c), l2 = Math.hypot(sig.r - q.r, sig.c - q.c), s = Math.min(.3, l1 / 2, l2 / 2);
       if (s < .02) { suave.push(q); prev = q; return; }
-      suave.push({ r: q.r - (q.r - prev.r) / l1 * s, c: q.c - (q.c - prev.c) / l1 * s }, { r: q.r + (sig.r - q.r) / l2 * s, c: q.c + (sig.c - q.c) / l2 * s });
+      const A = { r: q.r - (q.r - prev.r) / l1 * s, c: q.c - (q.c - prev.c) / l1 * s }, B = { r: q.r + (sig.r - q.r) / l2 * s, c: q.c + (sig.c - q.c) / l2 * s };
+      for (const t of [0, 1 / 3, 2 / 3, 1]) { const u = 1 - t; suave.push({ r: u * u * A.r + 2 * u * t * q.r + t * t * B.r, c: u * u * A.c + 2 * u * t * q.c + t * t * B.c }); }
       prev = q;
     });
     return suave;
@@ -544,7 +587,8 @@ export class Pobladores {
       // distancia recorrida (los pies no resbalan). Los niños que juegan corren y la élite pasea despacio.
       f.andado += dt;
       const aire = 1 + .1 * Math.sin(this.t * .37 + f.p.semilla * 20);
-      const v = Math.min(dist, f.vel * (f.prisa ? 2.3 : f.lento ? .65 : 1) * aire * dt * Math.min(1, .45 + f.andado * 1.4));
+      const frena = f.ruta.length === 1 ? Math.min(1, .3 + dist / .3) : 1; // frena al llegar (sin pararse en seco)
+      const v = Math.min(dist, f.vel * (f.prisa ? 2.3 : f.lento ? .65 : 1) * aire * dt * Math.min(1, .45 + f.andado * 1.4) * frena);
       f.r += dr / dist * v; f.c += dc / dist * v; f.fase += v * 13;
       // Solo gira si la dirección cambia de verdad (en las esquinas suavizadas no se voltea de un lado al otro).
       if (Math.abs(dc + dr) > dist * .3) f.frente = (dc + dr) >= 0 ? 1 : 0;

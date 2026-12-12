@@ -1,6 +1,6 @@
 // El visitante extranjero caminando por el pueblo (fase 16, punto 5): el año que llega y el siguiente recorre la plaza y las
 // casas con una banderita del color de su tierra. Con «reducir movimiento» se queda quieto en la plaza.
-import { TAM_GENTE } from '../arte/gente.js';
+import { TAM_GENTE, pasoDe } from '../arte/gente.js';
 import { P, alturaEn } from '../arte/iso.js';
 import { datosVisitante, plazaFundacion } from '../core/index.js';
 import { reducirMovimiento } from './pantalla.js';
@@ -26,7 +26,7 @@ export class Visitas {
     const i = casas[Math.floor(Math.random() * casas.length)]; return { r: Math.floor(i / N) + .5 + (Math.random() - .5) * .8, c: i % N + .5 + .9 };
   }
   dibujar() {
-    const v = this.v, T = this.scene.T, ropa = this.scene.pob.ropa || '', p = P(v.r, v.c, alturaEn(T, v.r, v.c)), paso = v.andando ? Math.floor(v.fase) % 4 : 0;
+    const v = this.v, T = this.scene.T, ropa = this.scene.pob.ropa || '', p = P(v.r, v.c, alturaEn(T, v.r, v.c)), paso = v.andando ? pasoDe(v.fase) : 0;
     const f = `elite${ropa}_${v.vi}_${v.frente}_${paso}`; if (this.scene.pob.H.marcos[f]) v.img.setFrame(f);
     v.img.setPosition(p[0], p[1]).setFlipX(v.voltear).setDepth(v.r + v.c + .02);
     const dx = v.voltear ? -6 : 6; v.asta.setPosition(p[0] + dx, p[1] - 12).setDepth(v.r + v.c + .03); v.bandera.setPosition(p[0] + dx + (v.voltear ? -4 : 4), p[1] - 17).setDepth(v.r + v.c + .031);

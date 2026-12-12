@@ -44,6 +44,8 @@ const elipse = (g, x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPa
 const FASE = [0, 3, 6, 9, 1, 2, 4, 5, 7, 8, 10, 11].map(k => k / 12);
 // Orden de los doce cuadros al caminar.
 export const PASOS12 = [0, 4, 5, 1, 6, 7, 2, 8, 9, 3, 10, 11];
+// Cuadro del paso según lo andado (los doce dibujos del ciclo: el andar fluye sin saltos).
+export const pasoDe = fase => PASOS12[((Math.floor(fase * 3) % 12) + 12) % 12];
 // Dibuja una figura con los pies en (0, 0). frente: true de frente, false de espaldas. paso: 0 a 11. mod: ropa moderna.
 export function figura(g, tipo, vi, frente, paso, mod = false, acc = null) {
   if (UNIFORMES[tipo]) return uniformado(g, tipo, vi, frente, paso, mod);

@@ -18,7 +18,7 @@ import { factorTrabajo } from '../core/sociedad.js';
 import { bosqueDe, modoTala, industriaActiva, produccionFabrica } from '../core/index.js';
 import { lienzo } from '../arte/acuarela.js';
 import { reducirMovimiento } from './pantalla.js';
-import { ACCIONES, ritmo, TAM_GENTE, CARGAS_ESPALDA } from '../arte/gente.js';
+import { ACCIONES, ritmo, TAM_GENTE, CARGAS_ESPALDA, pasoDe } from '../arte/gente.js';
 
 const E = 3, VEL = .32, MAX = 34, CRECE = 75; // segundos que tarda un cultivo de ciclo corto en volver a madurar
 export const FAENA = new Set(['aserradero', 'cantera', 'mina', 'taller', 'puerto', 'mercado']);
@@ -106,6 +106,7 @@ export class Faenas {
             this.campos.set(i, c); w.campo = c; this.pintarCampo(c);
           }
         }
+        w.ritmo = .88 + ((i * 7 + k * 13) % 10) / 40; // cada quien a su paso
         this.gente.push(w);
       });
     }
@@ -124,12 +125,23 @@ export class Faenas {
     }
     return mejor;
   }
+  // Andar que fluye (pedido de Juan): arranca suave, frena al llegar, cada quien a su ritmo, y solo se voltea
+  // cuando la dirección cambia de verdad (sin parpadeos de frente a espaldas).
   caminar(w, meta, dt) {
     const dr = meta.r - w.r, dc = meta.c - w.c, d = Math.hypot(dr, dc);
-    if (d < .03) return true;
-    const v = Math.min(d, VEL * dt * (w.carga && w.carga.visible ? .8 : 1)); w.r += dr / d * v; w.c += dc / d * v;
-    w.paso = (w.paso || 0) + v * 13; w.andando = true; w.frente = dr + dc >= 0 ? 1 : 0; w.voltear = dc - dr < 0;
+    if (d < .03) { w.v = 0; return true; }
+    const max = VEL * (w.carga && w.carga.visible ? .8 : 1) * (w.ritmo || 1);
+    w.v = Math.min(max, (w.v || 0) + max * dt * 2.2);
+    const v = Math.min(d, w.v * Math.min(1, .35 + d / .25) * dt); w.r += dr / d * v; w.c += dc / d * v;
+    w.paso = (w.paso || 0) + v * 13; w.andando = true;
+    if (Math.abs(dc + dr) > d * .3) w.frente = dr + dc >= 0 ? 1 : 0;
+    if (Math.abs(dc - dr) > d * .3) w.voltear = dc - dr < 0;
     return false;
+  }
+  // El recolector avanza por los surcos, mata por mata y fila por fila (ida y vuelta), en vez de saltar al azar.
+  surco(w) {
+    const F = w.finca, k = w.sk = (w.sk || 0) + 1, fila = Math.floor(k / 4) % 3, j = k % 4, c = fila % 2 ? .78 - j * .19 : .22 + j * .19;
+    return { r: F.r0 + .27 + fila * .23, c: F.c0 + c };
   }
   update(dt) {
     if (!this.gente.length) return;
@@ -159,12 +171,12 @@ export class Faenas {
         const F = w.finca, C = w.campo;
         if (C && C.fase === 'crece' && w.estado !== 'llevar') { // mientras crece: siembra y desyerba entre los surcos
           if (w.estado === 'surco') { if (this.caminar(w, w.meta, dt)) { w.estado = 'cosechar'; w.espera = 4 + Math.random() * 3; } }
-          else { accion = 'sembrar'; if ((w.espera -= dt) <= 0) { w.meta = { r: F.r0 + .2 + Math.random() * .6, c: F.c0 + .2 + Math.random() * .6 }; w.estado = 'surco'; } }
+          else { accion = 'sembrar'; if ((w.espera -= dt) <= 0) { w.meta = this.surco(w); w.estado = 'surco'; } }
           this.dibujar(w, w.estado === 'surco' ? null : accion); continue;
         }
-        if (w.estado === 'cosechar') { accion = 'cosechar'; if ((w.espera -= dt) <= 0) { if ((w.idas = (w.idas || 0) + 1) % 3 === 0) { this.cargar(w, w.cosecha); w.estado = 'llevar'; } else { w.meta = { r: F.r0 + .2 + Math.random() * .6, c: F.c0 + .2 + Math.random() * .6 }; w.estado = 'surco'; } } }
+        if (w.estado === 'cosechar') { accion = 'cosechar'; if ((w.espera -= dt) <= 0) { if ((w.idas = (w.idas || 0) + 1) % 3 === 0) { this.cargar(w, w.cosecha); w.estado = 'llevar'; } else { w.meta = this.surco(w); w.estado = 'surco'; } } }
         else if (w.estado === 'surco') { if (this.caminar(w, w.meta, dt)) { w.estado = 'cosechar'; w.espera = 3 + Math.random() * 3; } }
-        else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.meta = { r: F.r0 + .3 + Math.random() * .4, c: F.c0 + .3 + Math.random() * .4 }; w.estado = 'surco'; if (C && ++C.viajes >= 2) { C.fase = 'crece'; C.t = 0; C.viajes = 0; this.pintarCampo(C); } } } // dos viajes y el campo queda cosechado
+        else if (w.estado === 'llevar') { if (this.caminar(w, { r: w.pila.r - .04, c: w.pila.c - .14 }, dt)) { this.descargar(w); w.meta = this.surco(w); w.estado = 'surco'; if (C && ++C.viajes >= 2) { C.fase = 'crece'; C.t = 0; C.viajes = 0; this.pintarCampo(C); } } } // dos viajes y el campo queda cosechado
       }
       else if (w.rol === 'cargador') {
         if (w.estado === 'espera') { if ((w.espera -= dt) <= 0) w.estado = 'ir'; accion = 'esperar'; }
@@ -226,7 +238,7 @@ export class Faenas {
     let clave = null;
     if (N && A && sc.textures.exists('acciones')) { const ph = accion === 'cosechar' ? ((this.t * .7 + w.fase) % 1) : ritmo(this.t + w.fase, accion === 'aserrar' ? 1.6 : 1.9), n = Math.min(N - 1, Math.floor(ph * N)); clave = `${w.tipo}_${w.vi}_${accion}_${n}`; if (!A.marcos[clave]) clave = null; }
     if (clave) { if (w.tex !== 'a') { w.img.setTexture('acciones'); w.tex = 'a'; } w.img.setFrame(clave); }
-    else { if (w.tex === 'a') { w.img.setTexture('personas'); w.tex = 'p'; } const f = `${w.tipo}${w.ropa}_${w.vi}_${w.frente}_${w.andando ? Math.floor(w.paso || 0) % 4 : 0}`; if (pob.H.marcos[f]) w.img.setFrame(f); }
+    else { if (w.tex === 'a') { w.img.setTexture('personas'); w.tex = 'p'; } const f = `${w.tipo}${w.ropa}_${w.vi}_${w.frente}_${w.andando ? pasoDe(w.paso || 0) : 0}`; if (pob.H.marcos[f]) w.img.setFrame(f); }
     w.img.setPosition(p[0], p[1]).setFlipX(!!w.voltear).setDepth(w.r + w.c + .02);
     if (w.carga && w.carga.visible) w.carga.setPosition(p[0], p[1]).setFlipX(!!w.voltear).setDepth(w.r + w.c + (CARGAS_ESPALDA.has(w.cargaK) && w.frente ? .015 : .025));
   }
