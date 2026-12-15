@@ -29,7 +29,7 @@ import { obrasAisladas, tapadas } from './calles.js';
 import { notasPendientes } from './voces.js';
 import { misionesProximas } from './misiones.js';
 import { frenoPrincipal, datosNecesidad } from './necesidades.js';
-import { pasoAprendiz, consejoDelAnio, peligros } from './aprendiz.js';
+import { pasoAprendiz, consejoVigente, peligros } from './aprendiz.js';
 
 export function pendientes(S) {
   if (!climaActivo(S) || S.over) return [];
@@ -89,7 +89,7 @@ export function pendientes(S) {
   for (const p of S.promises || []) add('promesa-' + p.k + p.dl, '🤝', `Prometiste ${C.B[p.k].a} antes del año ${p.dl}.`, p.dl - S.year <= 2 ? 1 : 2, { hoja: 'construir' });
   const fr = frenoPrincipal(S); // nivel de vida: lo que más casas necesitan para mejorar
   if (fr && fr.n >= 2) add('vida', datosNecesidad(fr.id).icono, C.NEC.textos.pendiente.replace('{n}', fr.n).replace('{s}', fr.n === 1 ? '' : 's').replace('{falta}', datosNecesidad(fr.id).nombre.toLowerCase()), 3, { casilla: fr.casa });
-  { const co = ff ? null : consejoDelAnio(S), ya = { comida: 'comida', deficit: 'oro', aisladas: 'caminos', trabajo: 'trabajo' }; if (co && !L.some(p => p.id === ya[co.id])) add('consejo', '🧓', co.texto, 2, co.ir); } // el consejero
+  { const co = ff ? null : consejoVigente(S), ya = { comida: 'comida', deficit: 'oro', aisladas: 'caminos', trabajo: 'trabajo' }; if (co && !L.some(p => p.id === ya[co.id])) add('consejo', '🧓', co.texto, 2, co.ir); } // el consejero
   return L.sort((a, b) => a.nivel - b.nivel);
 }
 const desastresOk = S => !!C.DESASTRES;
