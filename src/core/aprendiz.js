@@ -48,22 +48,32 @@ export function checkAprendiz(S) {
 // 2. El consejero: el problema más serio del año, con adónde ir.
 export function consejoDelAnio(S) {
   if (!consejeroOn(S) || S.year > A().hastaAnio || S.year < 3) return null;
-  const T = A().consejos, F = finance(S), so = F.so;
-  if (F.fprod - F.cons < 0 && S.food < 60) return { id: 'comida', texto: llenar(T.comida, { prod: F.fprod, cons: F.cons }), ir: { hoja: 'construir' } };
-  if (F.net < 0) return { id: 'deficit', texto: llenar(T.deficit, { net: Math.round(F.net) }), ir: { hoja: 'hacienda', seccion: 'h-cuentas' } };
-  if (S.tr < 42) return { id: 'legitimidad', texto: llenar(T.legitimidad, { tr: Math.round(S.tr) }), ir: { hoja: 'leyes' } };
+  const L = consejosPosibles(S); // no repite el consejo del año pasado si hay otro problema
+  return L.find(c => c.id !== S.consejoUlt) || L[0] || null;
+}
+// El consejo que se ve en Pendientes: el mismo que se dio al cerrar el año, mientras siga en pie.
+export function consejoVigente(S) {
+  if (!consejeroOn(S) || S.year > A().hastaAnio || S.year < 3) return null;
+  const L = consejosPosibles(S);
+  return (S.consejoAnio === S.year && L.find(c => c.id === S.consejoUlt)) || consejoDelAnio(S);
+}
+function consejosPosibles(S) {
+  const T = A().consejos, F = finance(S), so = F.so, R = [];
+  if (F.fprod - F.cons < 0 && S.food < 60) R.push({ id: 'comida', texto: llenar(T.comida, { prod: F.fprod, cons: F.cons }), ir: { hoja: 'construir' } });
+  if (F.net < 0) R.push({ id: 'deficit', texto: llenar(T.deficit, { net: Math.round(F.net) }), ir: { hoja: 'hacienda', seccion: 'h-cuentas' } });
+  if (S.tr < 42) R.push({ id: 'legitimidad', texto: llenar(T.legitimidad, { tr: Math.round(S.tr) }), ir: { hoja: 'leyes' } });
   const cl = ['c', 'a', 'e'].filter(k => S.sat[k] < 38).sort((x, y) => S.sat[x] - S.sat[y])[0];
-  if (cl) return { id: 'clase', texto: llenar(T.clase, { clase: A().clases[cl], v: Math.round(S.sat[cl]) }), ir: { hoja: 'sociedad' } };
+  if (cl) R.push({ id: 'clase', texto: llenar(T.clase, { clase: A().clases[cl], v: Math.round(S.sat[cl]), pista: (A().pistas || {})[cl] || '' }), ir: { hoja: 'sociedad' } });
   const ais = obrasAisladas(S);
-  if (ais.length >= 2) return { id: 'aisladas', texto: llenar(T.aisladas, { n: ais.length }), ir: { casilla: ais[0] } };
+  if (ais.length >= 2) R.push({ id: 'aisladas', texto: llenar(T.aisladas, { n: ais.length }), ir: { casilla: ais[0] } });
   for (let i = 0; i < S.map.length; i++) {
     if (S.map[i].b !== 'mercado' || S.map[i].ob) continue;
     const q = clientelaMercado(S, i);
-    if (q && q.factor < .85) return { id: 'mercado', texto: llenar(T.mercado, { cli: q.clientes, nec: q.necesita, pct: Math.round(q.factor * 100) }), ir: { casilla: i } };
+    if (q && q.factor < .85) { R.push({ id: 'mercado', texto: llenar(T.mercado, { cli: q.clientes, nec: q.necesita, pct: Math.round(q.factor * 100) }), ir: { casilla: i } }); break; }
   }
-  if (so && so.ocup < .8 && so.jc + so.ja > 0) return { id: 'trabajo', texto: llenar(T.trabajo, { puestos: so.jc + so.ja }), ir: { hoja: 'construir' } };
-  if (S.gold < ahorroMeta(S) / 2 && S.year >= 6) return { id: 'ahorro', texto: llenar(T.ahorro, { oro: Math.round(S.gold) }), ir: { hoja: 'hacienda', seccion: 'h-cuentas' } };
-  return null;
+  if (so && so.ocup < .8 && so.jc + so.ja > 0) R.push({ id: 'trabajo', texto: llenar(T.trabajo, { puestos: so.jc + so.ja }), ir: { hoja: 'construir' } });
+  if (S.gold < ahorroMeta(S) / 2 && S.year >= 6) R.push({ id: 'ahorro', texto: llenar(T.ahorro, { oro: Math.round(S.gold) }), ir: { hoja: 'hacienda', seccion: 'h-cuentas' } });
+  return R;
 }
 
 // 3. Peligros: avisos antes de perder (siempre, aunque el consejero esté apagado: perder nunca debe ser sorpresa).

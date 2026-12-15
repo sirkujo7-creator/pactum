@@ -1,28 +1,59 @@
 {
-  "LEEME": "Ayuda para principiantes (pedido de Juan, 0.190.0). Solo en acuarela y sin recompensas: no cambia la dificultad. 'pasos' sigue a la guía de guia.json (en orden; 'cond' lo revisa src/core/aprendiz.js). 'consejos': un consejo por año en los primeros 'hastaAnio' años, el primero de la lista que aplique. 'peligros': avisos antes de perder.",
+  "LEEME": "Ayuda para principiantes (pedido de Juan, 0.190.0). Solo en acuarela y sin recompensas: no cambia la dificultad. 'pasos' sigue a la guía de guia.json (en orden; 'cond' lo revisa src/core/aprendiz.js). 'consejos': un consejo por año en los primeros 'hastaAnio' años, el primero de la lista que aplique. 'peligros': avisos antes de perder. El consejero no repite el mismo consejo dos años seguidos si hay otro problema (S.consejoUlt).",
   "hastaAnio": 30,
   "pasos": [
-    { "id": "caminos", "texto": "Une tus obras a la plaza con caminos (en Construir, abajo): una obra sin camino vende 30% menos." },
-    { "id": "aserradero", "texto": "Construye un aserradero a dos casillas o menos del bosque: casi toda obra pide madera." },
-    { "id": "cantera", "texto": "Construye una cantera junto a la montaña: las obras grandes piden piedra." },
-    { "id": "ahorro", "texto": "Guarda un ahorro de {oro} de oro: las crisis llegan sin avisar." },
-    { "id": "acueducto", "texto": "Construye un acueducto junto al río: sin agua el pueblo no crece y no hay hospital." },
-    { "id": "hospital", "texto": "Construye un hospital: las epidemias matan menos y la gente vive mejor." },
-    { "id": "molino", "texto": "Pon un molino: las fábricas no trabajan sin energía." },
-    { "id": "taller", "texto": "Construye un taller cerca de una finca que le dé materia prima (algodón, caña o tabaco)." },
-    { "id": "plazaCivica", "texto": "Mejora la plaza a plaza cívica: sin ella no llegas a Ciudad (toca la plaza)." }
+    {
+      "id": "caminos",
+      "texto": "Une tus obras a la plaza con caminos (en Construir, abajo): una obra sin camino vende 30% menos."
+    },
+    {
+      "id": "aserradero",
+      "texto": "Construye un aserradero a dos casillas o menos del bosque: casi toda obra pide madera."
+    },
+    {
+      "id": "cantera",
+      "texto": "Construye una cantera junto a la montaña: las obras grandes piden piedra."
+    },
+    {
+      "id": "ahorro",
+      "texto": "Guarda un ahorro de {oro} de oro: las crisis llegan sin avisar."
+    },
+    {
+      "id": "acueducto",
+      "texto": "Construye un acueducto junto al río: sin agua el pueblo no crece y no hay hospital."
+    },
+    {
+      "id": "hospital",
+      "texto": "Construye un hospital: las epidemias matan menos y la gente vive mejor."
+    },
+    {
+      "id": "molino",
+      "texto": "Pon un molino: las fábricas no trabajan sin energía."
+    },
+    {
+      "id": "taller",
+      "texto": "Construye un taller cerca de una finca que le dé materia prima (algodón, caña o tabaco)."
+    },
+    {
+      "id": "plazaCivica",
+      "texto": "Mejora la plaza a plaza cívica: sin ella no llegas a Ciudad (toca la plaza)."
+    }
   ],
   "consejos": {
     "deficit": "Este año gastaste más de lo que ganaste ({net} de oro). Revisa los gastos o sube un poco los impuestos; también ayudan fincas y mercados con clientes.",
     "comida": "La comida no alcanza: se producen {prod} y se comen {cons}. Construye fincas, mejor en la vega del río.",
     "legitimidad": "La gente confía poco en tu gobierno (legitimidad {tr}). Cumple lo que prometes, evita la corrupción y elige decisiones justas.",
-    "clase": "Los {clase} están descontentos (ánimo {v}). Mira en Pueblo qué les falta.",
+    "clase": "Los {clase} están descontentos (ánimo {v}). {pista}",
     "mercado": "Un mercado tiene pocos clientes ({cli} de {nec}): vende al {pct}%. No pongas mercados muy juntos; ponlos donde haya casas.",
     "aisladas": "{n} obras no tienen camino a la plaza y venden menos. Únelas con caminos.",
     "trabajo": "Faltan trabajadores: hay {puestos} puestos y la gente no alcanza. Construye casas antes de más obras.",
     "ahorro": "Tienes poco oro guardado ({oro}). Deja un ahorro antes de construir más: una crisis puede dejarte en rojo."
   },
-  "clases": { "c": "campesinos", "a": "artesanos", "e": "notables" },
+  "clases": {
+    "c": "campesinos",
+    "a": "artesanos",
+    "e": "notables"
+  },
   "peligros": {
     "elecciones": "Elecciones en {n} {anios}: necesitas legitimidad {th} y tienes {tr}.",
     "eleccionesYa": "Elecciones al cerrar este año: necesitas legitimidad {th} y tienes {tr}.",
@@ -32,5 +63,14 @@
     "ambiente": "Peligro de colapso ecológico: el ambiente está en {env}. Si llega a 5, pierdes la partida.",
     "abandono": "El pueblo se está vaciando: quedan {pop} habitantes."
   },
-  "menu": { "on": "🧓 Consejero: encendido", "off": "🧓 Consejero: apagado", "texto": "Un consejo al año en los primeros 30 años y los pasos de la guía. Toca para {accion}." }
+  "menu": {
+    "on": "🧓 Consejero: encendido",
+    "off": "🧓 Consejero: apagado",
+    "texto": "Un consejo al año en los primeros 30 años y los pasos de la guía. Toca para {accion}."
+  },
+  "pistas": {
+    "c": "A los campesinos los alivian la comida barata, la tierra propia y los caminos para sacar la cosecha.",
+    "a": "A los artesanos los alivian el empleo (mercados y talleres con clientes) y los impuestos moderados.",
+    "e": "A los notables los alivian los impuestos bajos, el orden y obras como el banco y el teatro."
+  }
 }

@@ -655,7 +655,7 @@ export class Mapa extends Phaser.Scene {
       const L = lluvias(S);
       if (L && L.cosecha !== 1) this.ui.toast(`${L.icono} ${L.texto}`);
       if (S.desgaste && !desgaste0) this.ui.toast(C.DESGASTE.textos.abre);
-      const fin = () => { this.ui.render(); const co = consejoDelAnio(S); if (co && S.consejoAnio !== S.year) { S.consejoAnio = S.year; setTimeout(() => this.ui.toast('🧓 Consejo: ' + co.texto), 400); } }; // el consejero (ayuda para principiantes)
+      const fin = () => { this.ui.render(); const co = consejoDelAnio(S); if (co && S.consejoAnio !== S.year) { S.consejoAnio = S.year; S.consejoUlt = co.id; setTimeout(() => this.ui.toast('🧓 Consejo: ' + co.texto), 400); } }; // el consejero (ayuda para principiantes)
       const sigue = () => {
         const dilema = () => this.ui.clima(() => this.ui.carta(() => this.ui.suceso(fin))), ed = S.avancesEv; // fase 13: la carta antes del dilema
         // Fase 11: los avances del año salen en El Pregonero (incluye el cambio de etapa).
