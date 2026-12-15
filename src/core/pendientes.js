@@ -29,6 +29,7 @@ import { obrasAisladas, tapadas } from './calles.js';
 import { notasPendientes } from './voces.js';
 import { misionesProximas } from './misiones.js';
 import { frenoPrincipal, datosNecesidad } from './necesidades.js';
+import { pasoAprendiz, consejoDelAnio, peligros } from './aprendiz.js';
 
 export function pendientes(S) {
   if (!climaActivo(S) || S.over) return [];
@@ -39,6 +40,8 @@ export function pendientes(S) {
   if (ff) add('meta', '🏛️', ff.plaza ? `Funda tu aldea: primero la plaza de fundación, luego ${plural(ff.casas, 'casa', 'casas')} y ${plural(ff.fincas, 'finca', 'fincas')}.` : `Funda tu aldea: faltan ${plural(ff.casas, 'casa', 'casas')} y ${plural(ff.fincas, 'finca', 'fincas')}.`, 0, { hoja: 'construir' }, true);
   else if (!S.ganado) add('meta', '🏛️', nx ? `Meta: ${nx.n} (${reqEtapa(S, S.stage + 1)}).` : `Meta: sostener la Polis ${aniosPolis(S)} años (vas en ${S.polisYears || 0}).`, 0, { caminos: true }, true);
   if (!ff && S.guide && C.GUIDE[S.gstep]) add('guia', '🧭', `Guía ${S.gstep + 1}/${C.GUIDE.length}: ${C.GUIDE[S.gstep].t}`, 0, { hoja: 'construir' }, true);
+  else if (!ff) { const pa = pasoAprendiz(S); if (pa) add('guia', '🧭', `Guía ${pa.n}/${pa.total}: ${pa.texto}`, 0, { hoja: 'construir' }, true); } // la guía sigue (ayuda para principiantes)
+  for (const p of peligros(S)) add('peligro-' + p.id, p.icono, p.texto, p.nivel, p.ir); // avisos antes de perder
   // Lo urgente: comida, agua, oro.
   if (F.fprod - F.cons < 0 && S.food < 40) add('comida', '🌾', `Falta comida: se producen ${F.fprod} y se comen ${F.cons}. Construye fincas.`, 1, { hoja: 'construir' });
   if (personalActivo(S)) for (const [t, T] of Object.entries(C.PROCESO.personal.tipos)) { const n = necesidadPersonal(S, t), h = personal(S, t); if (n && h < n) add('personal-' + t, T.icono, C.PROCESO.personal.textos.falta.replace('{icono} ', '').replace('{n}', n - h).replace('{nombre}', T.nombre).replace('{p}', Math.round(factorPersonal(S, t) * 100)) + ' Fórmalos o tráelos de afuera en Pueblo.', 2, { hoja: 'sociedad' }); }
@@ -86,6 +89,7 @@ export function pendientes(S) {
   for (const p of S.promises || []) add('promesa-' + p.k + p.dl, '🤝', `Prometiste ${C.B[p.k].a} antes del año ${p.dl}.`, p.dl - S.year <= 2 ? 1 : 2, { hoja: 'construir' });
   const fr = frenoPrincipal(S); // nivel de vida: lo que más casas necesitan para mejorar
   if (fr && fr.n >= 2) add('vida', datosNecesidad(fr.id).icono, C.NEC.textos.pendiente.replace('{n}', fr.n).replace('{s}', fr.n === 1 ? '' : 's').replace('{falta}', datosNecesidad(fr.id).nombre.toLowerCase()), 3, { casilla: fr.casa });
+  { const co = ff ? null : consejoDelAnio(S), ya = { comida: 'comida', deficit: 'oro', aisladas: 'caminos', trabajo: 'trabajo' }; if (co && !L.some(p => p.id === ya[co.id])) add('consejo', '🧓', co.texto, 2, co.ir); } // el consejero
   return L.sort((a, b) => a.nivel - b.nivel);
 }
 const desastresOk = S => !!C.DESASTRES;

@@ -1,7 +1,7 @@
 // Escena del mapa: el territorio en acuarela, sus obras y la cámara.
 // Celular: arrastrar con un dedo, pellizcar con dos, tocar una casilla para ver su ficha o construir.
 // Computador: arrastrar con el ratón, rueda para acercar, flechas para mover, + y − para el zoom, 0 para ver todo, B para construir, Esc para soltar.
-import { baleadaVisible, sabanaVisible, fincasAbandonadas, epocaVisual, barriosActivos, barrios, precioAlimento, coberturaActiva, puntosDe, serviciosDeCasa, SERVICIOS, porEtapas, reparar, nivelObra, lluvias, terrenoDe, desvios, build, undoBuild, demolish, whyNot, freeTiles, advance, choose, checkGuide, clamp, C, iniciarCalles, dibujoCalles, trazarCalle, costoCalle, construirCalle, quitarCalles, callesActivas, esquina, bordeBloqueado, fincasActivas, migrarFincas, subidaPisos, glaciar, industriaActiva, produccionFabrica, faltaFundar, avisoVecindad, tumbasDe, lutoVisible, epidemiaVisible, plazaFundacion, centroPueblo, leyesVisibles, quemadaVisible, aislada, obrasAisladas, rutaEnRed, estiloCasa, clientelaMercado, epocaHistorica, esGrande, tamObra, partesObra, duenoCasilla, problemaVisible, sitioDe } from '../core/index.js';
+import { baleadaVisible, sabanaVisible, fincasAbandonadas, epocaVisual, barriosActivos, barrios, precioAlimento, coberturaActiva, puntosDe, serviciosDeCasa, SERVICIOS, porEtapas, reparar, nivelObra, lluvias, terrenoDe, desvios, build, undoBuild, demolish, whyNot, freeTiles, advance, choose, checkGuide, checkAprendiz, consejoDelAnio, clamp, C, iniciarCalles, dibujoCalles, trazarCalle, costoCalle, construirCalle, quitarCalles, callesActivas, esquina, bordeBloqueado, fincasActivas, migrarFincas, subidaPisos, glaciar, industriaActiva, produccionFabrica, faltaFundar, avisoVecindad, tumbasDe, lutoVisible, epidemiaVisible, plazaFundacion, centroPueblo, leyesVisibles, quemadaVisible, aislada, obrasAisladas, rutaEnRed, estiloCasa, clientelaMercado, epocaHistorica, esGrande, tamObra, partesObra, duenoCasilla, problemaVisible, sitioDe } from '../core/index.js';
 import { pintarSector, pintarFondo, caminoRio, geoRio, sectoresAfectados, LADO_SECTOR } from '../arte/terreno.js';
 import { hornearNaturaleza, colocarNaturaleza, arbolesDeBosque, toconesDe } from '../arte/naturaleza.js';
 import { hornearEdificios, hornearGrandes, figurasDeObra, HIST_DE_ERA } from '../arte/edificios.js';
@@ -564,7 +564,7 @@ export class Mapa extends Phaser.Scene {
     if (k === 'cultivo' && fincasActivas(this.S)) setTimeout(() => this.ui.tarjetaCultivo(i), 350); // fase 10: elegir qué sembrar
     if (k === 'taller' && industriaActiva(this.S)) setTimeout(() => this.ui.tarjetaProducto(i), 350); // fase 11: elegir qué producir
     this.ui.logros();
-    const guia = checkGuide(this.S);
+    const guia = checkGuide(this.S) || checkAprendiz(this.S);
     const ob = this.S.map[i].ob, empieza = ob ? C.OBRAS.textos.empieza.replace('{obra}', k === 'taller' && industriaActiva(this.S) ? 'una fábrica' : C.B[k].a).replace('{n}', ob.n === 1 ? 'un año' : ob.n + ' años') : '';
     const vec = avisoVecindad(this.S, i, k); // vecindad: molestias o parque junto a las casas
     const cli = k === 'mercado' ? clientelaMercado(this.S, i) : null, cliTxt = cli ? `🧺 Tendrá unos ${cli.clientes} clientes cerca: venderá al ${Math.round(cli.factor * 100)}%${cli.factor < .9 ? ' (hay pocos vecinos o muchos mercados juntos)' : ''}.` : '';
@@ -641,7 +641,7 @@ export class Mapa extends Phaser.Scene {
     this.efectos.cierre({ dg, dp, df: S.food - f0, hunger, bad: dg < 0 || hunger || S.tr < t0 - 5 || !!S.regChange });
     this.cerrandoAnio = true;
     this.ui.bFin.disabled = true;
-    const guia = r.end ? null : checkGuide(S);
+    const guia = r.end ? null : (checkGuide(S) || checkAprendiz(S));
     if (guia) this.ui.toast(guia);
     // Fase 7: en un año tranquilo (sin dilema, sin cambio de etapa ni de régimen) la pausa es más corta.
     const tranquilo = !r.end && !r.stageUp && !S.regChange && !S.pend;
@@ -655,7 +655,7 @@ export class Mapa extends Phaser.Scene {
       const L = lluvias(S);
       if (L && L.cosecha !== 1) this.ui.toast(`${L.icono} ${L.texto}`);
       if (S.desgaste && !desgaste0) this.ui.toast(C.DESGASTE.textos.abre);
-      const fin = () => this.ui.render();
+      const fin = () => { this.ui.render(); const co = consejoDelAnio(S); if (co && S.consejoAnio !== S.year) { S.consejoAnio = S.year; setTimeout(() => this.ui.toast('🧓 Consejo: ' + co.texto), 400); } }; // el consejero (ayuda para principiantes)
       const sigue = () => {
         const dilema = () => this.ui.clima(() => this.ui.carta(() => this.ui.suceso(fin))), ed = S.avancesEv; // fase 13: la carta antes del dilema
         // Fase 11: los avances del año salen en El Pregonero (incluye el cambio de etapa).
