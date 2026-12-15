@@ -11,7 +11,7 @@ export const EFECTOS = {
   oro: 't', alimento: 'f', habitantes: 'p', animo: 'h', igualdad: 'e', confianza: 'c', ambiente: 'a',
   deuda: 'd', campesinos: 'sc', artesanos: 'sa', elite: 'se', inflacion: 'i', impuestoElite: 'txe', tierra: 'ti'
 };
-export const ARCHIVOS = ['problemas', 'habitantes', 'proceso', 'necesidades', 'opositores', 'voces', 'rumbo', 'edificios', 'trabajo', 'plaza', 'suelos', 'materiales', 'minerales', 'tarjetas', 'mejoras', 'placas', 'obras_decisiones', 'almanaque', 'mundo_vivo', 'visitantes', 'entre_polis', 'lugares_memoria', 'maravillas', 'comision', 'etapas', 'imagenes_dilemas', 'dilemas', 'consecuencias', 'dificultades', 'guia',
+export const ARCHIVOS = ['aprendiz', 'problemas', 'habitantes', 'proceso', 'necesidades', 'opositores', 'voces', 'rumbo', 'edificios', 'trabajo', 'plaza', 'suelos', 'materiales', 'minerales', 'tarjetas', 'mejoras', 'placas', 'obras_decisiones', 'almanaque', 'mundo_vivo', 'visitantes', 'entre_polis', 'lugares_memoria', 'maravillas', 'comision', 'etapas', 'imagenes_dilemas', 'dilemas', 'consecuencias', 'dificultades', 'guia',
   'regimenes', 'leyes', 'logros', 'personajes', 'filosofias', 'textos', 'pobladores', 'clima', 'desgaste', 'obras', 'cobertura', 'economia', 'indicadores', 'grupos', 'ejercito', 'fuerza', 'movimientos', 'acta', 'sucesos', 'figuras', 'marcas', 'desastres', 'conflicto', 'vecinos', 'victorias', 'barrios', 'cultura', 'memoria', 'epocas', 'tecnologia', 'megaproyectos', 'rio', 'ritmo', 'historia', 'ciclos', 'amenazas', 'calles', 'cine', 'guerra', 'cultivos', 'biomas', 'avances', 'industria', 'civismo', 'rasgos', 'familias', 'vecindad', 'huellas', 'territorios', 'exterior'];
 
 function efectos(obj, donde) {
@@ -53,6 +53,7 @@ export function usarContenido(d) {
     n: x.nombre, d: x.descripcion, gold: x.oroInicial, good: x.multiplicadorBueno, bad: x.multiplicadorMalo, badSR: x.multiplicadorMaloSinRachas, rachaB: x.rachaParaBueno, probB: x.probBueno, sat: x.animoBase,
     polis: x.aniosPolis, elec: x.confianzaElecciones, evp: x.probabilidadDilema, exp: x.exigenciaAnual, reward: x.recompensaGuia
   }]));
+  C.APRENDIZ = d.aprendiz; // ayuda para principiantes (0.190.0)
   C.GUIDE = d.guia.map(g => ({ t: g.texto, cond: g.condicion }));
   C.CYCLE = d.regimenes.ciclo;
   C.REG = Object.fromEntries(Object.entries(d.regimenes.formas).map(([k, r]) => [k, {

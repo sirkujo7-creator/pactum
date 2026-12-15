@@ -2047,11 +2047,13 @@ export class Interfaz {
     this.tarjeta(`<h3>☰ Menú</h3><div class="menu-op">
       <button class="opt" id="mAyuda"><b>❓ Cómo jugar</b><small>La guía del juego y sus conceptos.</small></button>
       <button class="opt" id="mPartidas"><b>▤ Partidas y logros</b><small>Guardar, cargar, códigos de partida y logros.</small></button>
+      ${C.APRENDIZ ? `<button class="opt" id="mConsejo"><b>${this.S.sinConsejo ? C.APRENDIZ.menu.off : C.APRENDIZ.menu.on}</b><small>${C.APRENDIZ.menu.texto.replace('{accion}', this.S.sinConsejo ? 'encenderlo' : 'apagarlo')}</small></button>` : ''}
       <button class="opt" id="mSonido"><b>${Sonido.on ? '🔊 Sonido: encendido' : '🔇 Sonido: apagado'}</b><small>Música por época y sonidos del pueblo. Toca para ${Sonido.on ? 'apagarlo' : 'encenderlo'}.</small></button>
       </div>${atajos}<button class="main" id="okB">Cerrar</button>`, true);
     this.boton('mAyuda', () => { this.cerrarTarjeta(); this.ayuda(false); });
     this.boton('mPartidas', () => { this.cerrarTarjeta(); this.menu(); });
     this.boton('mSonido', () => { this.alternarSonido(); this.menuOpciones(); });
+    if (C.APRENDIZ) this.boton('mConsejo', () => { this.S.sinConsejo = !this.S.sinConsejo; this.render(); this.menuOpciones(); });
     this.boton('okB', () => this.cerrarTarjeta());
   }
   // Capas y vistas del mapa.

@@ -1,6 +1,6 @@
 // Pactum: trabajador de servicio. Guarda el juego en el aparato para que funcione sin internet.
 // Al publicar una versión nueva, cambia CACHE: así los aparatos descargan los archivos nuevos.
-const CACHE = 'pactum-0.189.0';
+const CACHE = 'pactum-0.190.0';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -32,6 +32,7 @@ const ARCHIVOS = [
   'src/core/acta.js',
   'src/core/amenazas.js',
   'src/core/anio.js',
+  'src/core/aprendiz.js',
   'src/core/avances.js',
   'src/core/azar.js',
   'src/core/barrios.js',
@@ -115,6 +116,7 @@ const ARCHIVOS = [
   'src/data/acta.json',
   'src/data/almanaque.json',
   'src/data/amenazas.json',
+  'src/data/aprendiz.json',
   'src/data/avances.json',
   'src/data/barrios.json',
   'src/data/biomas.json',
