@@ -446,6 +446,9 @@ export function hornearGrandes(era, hist) {
 // Qué figuras lleva cada obra en una casilla: [{ k (figura), du, dv (desplazamiento en la casilla), s (escala), humo }].
 // Cultivos, cafetales, parques y minas se pintan además en el suelo (ver terreno.js).
 // era (fase 5): 0 bahareque, 1 tapia y balcón, 2 ladrillo, 3 concreto. Sin era, sigue la regla de la etapa.
+// Variedad: la forma de una obra repetida según su casilla (dos casillas vecinas comparten forma; cada clase de obra
+// con su desfase para que no cambien todas a la vez).
+const VARIA = (k, i, d) => k + ['', 'b', 'c'][(Math.floor(i / 2) + d) % 3];
 export function figurasDeObra(k, i, etapa, reg, era) {
   const v = (i * 7 + 3) % 4;
   switch (k) {
@@ -461,15 +464,20 @@ export function figurasDeObra(k, i, etapa, reg, era) {
     // Fase 8: parque ordenado: la fuente al centro, dos árboles a los lados y setos.
     case 'fundacion': return [{ k: 'plaza' + Math.max(0, Math.min(3, etapa | 0)), du: 0, dv: 0 }]; // la plaza crece con la etapa (pedido de Juan)
     case 'cementerio': return [{ k: 'cementerio' }, { k: 'cipres', du: -.3, dv: -.32 }, { k: 'cipres', du: -.36, dv: .05, s: .85 }];
-    case 'parque': return [{ k: 'fuente' }, { k: 'guayacan', du: -.3, dv: -.3, s: .85, n: true }, { k: 'arbol', du: .3, dv: .3, s: .9, n: true }, { k: 'arbusto', du: .3, dv: -.3, s: .9, n: true }, { k: 'arbusto', du: -.3, dv: .3, s: .9, n: true }];
+    case 'parque': { const t = Math.floor(i / 2) % 3; // variedad: fuente, pérgola o jardinera
+      if (t === 1) return [{ k: 'pergola' }, { k: 'guayacan', du: .3, dv: -.32, s: .85, n: true }, { k: 'arbol', du: -.3, dv: .3, s: .9, n: true }, { k: 'arbusto', du: -.32, dv: -.3, s: .85, n: true }];
+      if (t === 2) return [{ k: 'jardinera' }, { k: 'arbol', du: -.3, dv: -.32, s: 1, n: true }, { k: 'guayacan', du: .32, dv: .3, s: .8, n: true }, { k: 'arbol', du: .3, dv: -.3, s: .8, n: true }, { k: 'arbusto', du: -.3, dv: .3, s: .9, n: true }];
+      return [{ k: 'fuente' }, { k: 'guayacan', du: -.3, dv: -.3, s: .85, n: true }, { k: 'arbol', du: .3, dv: .3, s: .9, n: true }, { k: 'arbusto', du: .3, dv: -.3, s: .9, n: true }, { k: 'arbusto', du: -.3, dv: .3, s: .9, n: true }]; }
     case 'cafetal': return [{ k: 'platano', du: -.3, dv: -.3, s: .95, n: true }, { k: 'platano', du: .32, dv: .1, s: .85, n: true }];
     case 'cultivo': return [{ k: 'platano', du: .3, dv: -.3, s: .85, n: true }];
     case 'finca': return []; // fase 10: arroz, aguacate, algodón y ganadería sin sombrío
-    case 'taller': return [{ k: 'taller', humo: [11, -36] }];
+    case 'taller': return [{ k: VARIA('taller', i, 0), humo: [11, -36] }];
+    case 'escuela': return [{ k: VARIA('escuela', i, 0) }];
+    case 'hospital': return [{ k: VARIA('hospital', i, 0), s: 1.08 }];
     case 'mina': return [{ k: 'mina', du: .05, dv: .05, humo: [-1, -6], polvo: true }];
     default:
       if (k.startsWith('taller-')) { // fase 11: producto y nivel (con máquinas: chimenea alta; automatizada: nave de metal)
-        const [, pr, nv] = k.split('-'), f = [{ k: 'taller', humo: +nv ? null : [11, -36] }]; // un solo humo por casilla
+        const [, pr, nv] = k.split('-'), f = [{ k: VARIA('taller', i, 0), humo: +nv ? null : [11, -36] }]; // un solo humo por casilla
         if (+nv >= 1) f.push({ k: 'chimenea', du: -.32, dv: .02, humo: +nv === 1 ? [0, -50] : null });
         if (+nv >= 2) f.push({ k: 'nave', du: .02, dv: -.34 });
         if (pr !== 'artesanias') f.push({ k: 'carga-' + pr, du: .28, dv: .3 });
