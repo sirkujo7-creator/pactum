@@ -2187,6 +2187,70 @@ function acueducto6(g, e, h) {
 
 // Envoltorios: cada obra de servicio según la época de la historia.
 function escuela6(g, e, h) { if (h === 3) return escuelaPabellon(g); if (h === 4) return colegioPorticos(g); if (h === 5) return megacolegio(g); escuela(g, Math.min(h, 3)); }
+// Variedad (pedido de Juan: que las obras repetidas no se vean iguales). Cada escuela, hospital o taller del pueblo
+// toma una de tres formas según su casilla. En las épocas antiguas hay una escuela nueva en L; en las modernas,
+// conviven obras de la época con las de épocas anteriores que siguen en pie (como en cualquier pueblo real).
+function escuelaVariante(g, e, h, k) {
+  if (k === 1) return [() => escuelaL(g, 0), () => escuelaL(g, 1), () => escuelaL(g, 2), () => escuelaBloque(g), () => colegioLadrillo(g), () => colegioPorticos(g)][h]();
+  return [() => escuelita(g, 0), () => escuelita(g, 1), () => escuela(g, 1), () => escuela(g, 2), () => escuelaPabellon(g), () => colegioLadrillo(g)][h]();
+}
+// Escuela de niñas en L (fundación, café y La Violencia): cuerpo largo al fondo y un ala hacia adelante, corredor
+// de horcones, patio de tierra con su árbol, campana y huerta escolar.
+function escuelaL(g, e) {
+  const E = epoca(e, { muro: '#F4EEE2', zocalo: '#8A3A2E', carp: '#6A3A22', techo: 'tejaVieja', techo0: 'paja', muro2: '#EFD9B0', zocalo2: '#7A3A2A', techo2: 'teja' });
+  const H = e === 2 ? 19 : 11;
+  rellena(g, [P(-.12, -.46), P(-.12, .22), P(.46, .22), P(.46, -.46)], '#CDB48A', 'rgba(90,70,45,.25)', .3); // patio de tierra
+  for (let k = 0; k < 3; k++) { const r = .3 + k * .05; rellena(g, [P(r, -.44), P(r, -.22), P(r + .03, -.22), P(r + .03, -.44)], '#6E5034', null); for (let j = 0; j < 4; j++) { const p = P(r + .015, -.42 + j * .06); for (let a = 0; a < 3; a++) hojaP(g, p[0], p[1], -Math.PI / 2 + (a - 1) * .5, 2.2, .7, '#5E8B42', false); } } // huerta escolar
+  arbolito(g, ...P(.08, -.3), .9, '#4E7A3A');
+  const A = caras(.78, .24, H, -.3, -.08); sombraCasa(g, A); murosDe(g, A, E);
+  for (const u of [.12, .36, .62, .86]) ventana(g, A, 'izq', u, 3.6, .1, 5, E.carp, E.vent);
+  if (e === 2) for (const u of [.12, .36, .62, .86]) ventana(g, A, 'izq', u, 12, .1, 5, E.carp, E.vent);
+  ventana(g, A, 'der', .5, 3.6, .3, 5, E.carp, E.vent);
+  techoDe(g, A, 6, E, false, { sale: .16 });
+  const B = caras(.24, .44, H, .12, .4); sombraCasa(g, B); murosDe(g, B, E);
+  puerta(g, B, 'izq', .5, .4, 8, E.carp, e < 2); ventana(g, B, 'der', .3, 3.6, .14, 5, E.carp, E.vent); ventana(g, B, 'der', .72, 3.6, .14, 5, E.carp, E.vent);
+  if (e === 2) { ventana(g, B, 'izq', .5, 12, .3, 5, E.carp, E.vent); ventana(g, B, 'der', .5, 12, .3, 5, E.carp, E.vent); }
+  techoDe(g, B, 6, E, false, { sale: .14 });
+  g.strokeStyle = K.maderaOsc; g.lineWidth = 1.1; for (const u of [.04, .3, .56]) { const c = A.a + (A.b - A.a) * u, p = P(A.f + .16, c, 0), q = P(A.f + .16, c, 9.4); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } // horcones del corredor
+  letrero(g, B, .5, e === 2 ? 10.6 : 9, '#8A3A2E', e === 2 ? 'ESCUELA' : 'NIÑAS');
+  { const p = P(.02, -.4); g.strokeStyle = K.maderaOsc; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] - 3, p[1]); g.lineTo(p[0] - 3, p[1] - 12); g.lineTo(p[0] + 3, p[1] - 12); g.lineTo(p[0] + 3, p[1]); g.stroke(); g.fillStyle = '#C9A24A'; g.beginPath(); g.moveTo(p[0] - 1.6, p[1] - 8); g.quadraticCurveTo(p[0], p[1] - 12.4, p[0] + 1.6, p[1] - 8); g.fill(); } // campana
+  genteM(g, [[.14, -.34], [.2, -.26], [.12, -.18]]);
+  const b = P(.46, -.18); bandera(g, b[0], b[1], 22, TRICOLOR);
+}
+function hospitalVariante(g, e, h, k) {
+  const viejo = ee => { hospital(g, ee); hospitalExtra(g, ee); };
+  if (k === 1) return [() => hospital(g, 0), () => viejo(0), () => viejo(1), () => viejo(2), () => centroSalud(g), () => hospitalH(g)][h]();
+  return [() => viejo(0), () => hospital(g, 1), () => hospital(g, 2), () => hospital(g, 1), () => hospitalRegional(g), () => { hospitalRegional(g); }][h]();
+}
+function tallerVariante(g, e, h, k) {
+  const t = k === 1 ? Math.max(0, h - 1) : Math.max(0, h - 2);
+  if (h === 5 && k === 2) return taller6(g, e, 5);
+  return taller6(g, e, t);
+}
+// Parques: además de la fuente, una pérgola con veranera y bancas, o una jardinera con su farol.
+function pergolaV(g) {
+  sombraPie(g, 0, 1, 15, 6, .18);
+  rellena(g, [[-15, 0], [0, -7.5], [15, 0], [0, 7.5]], '#D2C3A2', 'rgba(90,70,45,.3)', .3); // piso de gravilla
+  const post = (x, y) => cajaPx(g, x, y, .03, .03, 13, '#6E4A2E', { borde: null });
+  const pts = [[-11, -1], [0, -6.5], [11, -1], [0, 4.5]];
+  post(...pts[1]); post(...pts[0]); post(...pts[2]);
+  g.strokeStyle = '#5A3A22'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k <= 4; k++) { const p = pts[k % 4]; (k ? g.lineTo : g.moveTo).call(g, p[0], p[1] - 13); } g.stroke(); // vigas
+  const R = mulberry(77);
+  for (let k = 0; k < 70; k++) { const a = R() * Math.PI * 2, rr = Math.sqrt(R()), x = Math.cos(a) * 13 * rr, y = Math.sin(a) * 6.4 * rr - 14 - R() * 2.4; hojaP(g, x, y, R() * 6.3, 2.6, 1.1, ['#4E7A3A', '#5E8B42', '#3E6A34'][k % 3], false); }
+  for (let k = 0; k < 22; k++) { const a = R() * Math.PI * 2, rr = Math.sqrt(R()); g.fillStyle = ['#C2368A', '#D94E9E', '#A82E78'][k % 3]; g.beginPath(); g.arc(Math.cos(a) * 12 * rr, Math.sin(a) * 6 * rr - 15 - R() * 2, .9, 0, 7); g.fill(); } // flores de veranera
+  for (let k = 0; k < 8; k++) { const x = -10 + R() * 4, y = -10 + k * 1.3; g.fillStyle = '#C2368A'; g.beginPath(); g.arc(x, y, .7, 0, 7); g.fill(); } // la veranera que baja por el horcón
+  post(...pts[3]);
+  bancoMadera(g, -5, 2.4); bancoMadera(g, 6, 2.6);
+}
+function jardineraV(g) {
+  const R = mulberry(31);
+  sombraPie(g, 0, 1, 14, 5.5, .16);
+  rellena(g, [[-14, 0], [0, -7], [14, 0], [0, 7]], '#B9A27C', 'rgba(80,60,40,.3)', .3); // sendero
+  rellena(g, [[-9, 0], [0, -4.5], [9, 0], [0, 4.5]], '#9E5A44', null); rellena(g, [[-9, -1.6], [0, -6.1], [9, -1.6], [0, 2.9]], '#6E5034', 'rgba(80,40,25,.5)', .3); // cantero de ladrillo con tierra
+  for (let k = 0; k < 40; k++) { const x = (R() - .5) * 14, y = (R() - .5) * 5 - 1.6; if (Math.abs(x) / 9 + Math.abs(y + 1.6) / 4.5 > .9) continue; hojaP(g, x, y, -Math.PI / 2 + (R() - .5), 2.4, .8, '#4E7A3A', false); g.fillStyle = ['#E7B23C', '#D9483A', '#F4F1E8', '#C2368A'][k % 4]; g.beginPath(); g.arc(x + (R() - .5), y - 2.2, .8, 0, 7); g.fill(); }
+  farol(g, 0, -1, 14);
+  bancoMadera(g, -8, 4.4); bancoMadera(g, 8, 4.6);
+}
 // Hospital regional de los años 80 y 90: tres pisos de ladrillo con estructura de concreto, franjas de ventanas,
 // la cruz grande, ambulancia y la planta eléctrica de emergencia.
 function hospitalRegional(g) {
@@ -3857,6 +3921,10 @@ export function recetasPublicos(e = 1, h = [0, 1, 2, 5][e]) {
     ['escuela', 96, 96, 48, 68, escuela6],
     ['hospital', 112, 124, 56, 94, hospital6],
     ['taller', 96, 92, 48, 66, (g, e, h) => h === 5 ? naveIndustrial(g) : taller6(g, e, h)],
+    ['escuelab', 96, 96, 48, 68, (g, e, h) => escuelaVariante(g, e, h, 1)], ['escuelac', 96, 96, 48, 68, (g, e, h) => escuelaVariante(g, e, h, 2)],
+    ['hospitalb', 112, 124, 56, 94, (g, e, h) => hospitalVariante(g, e, h, 1)], ['hospitalc', 112, 124, 56, 94, (g, e, h) => hospitalVariante(g, e, h, 2)],
+    ['tallerb', 96, 92, 48, 66, (g, e, h) => tallerVariante(g, e, h, 1)], ['tallerc', 96, 92, 48, 66, (g, e, h) => tallerVariante(g, e, h, 2)],
+    ['pergola', 40, 40, 20, 24, pergolaV], ['jardinera', 36, 44, 18, 30, jardineraV],
     ['recaudo', 84, 84, 42, 62, recaudo6],
     ['biblioteca', 120, 116, 60, 84, biblioteca6],
     ['teatro', 138, 122, 69, 92, (g, e, h) => h === 5 ? teatroModerno(g) : teatroN(g, e)],
